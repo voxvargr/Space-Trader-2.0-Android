@@ -26,22 +26,33 @@
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content">
 
-		<TextView
-				android:layout_width="wrap_content"
+		<FrameLayout
+				android:id="@+id/newGameHeader"
+				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:textAppearance="?android:attr/textAppearanceLarge"
-				android:text="Start new game"
-				android:id="@+id/textView"
-				android:layout_alignParentTop="true"
-				android:layout_alignParentLeft="true"
-				/>
+				android:layout_alignParentTop="true">
+
+			<ImageView
+					style="@style/PortScene"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:importantForAccessibility="no" />
+
+			<TextView
+					style="@style/NewGameHeading"
+					android:id="@+id/textView"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:layout_gravity="bottom"
+					android:text="@string/wScrStartNewGame" />
+		</FrameLayout>
 
 		<de.anderdonau.spacetrader.DataTypes.STButton
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:text="Continue Saved Game"
 				android:id="@+id/btnContinueSavedGame"
-				android:layout_below="@+id/textView"
+				android:layout_below="@id/newGameHeader"
 				android:layout_alignParentLeft="true"
 				android:layout_alignParentRight="true"
 				android:layout_marginTop="6dp"

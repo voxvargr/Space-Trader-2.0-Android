@@ -20,6 +20,14 @@ plugins {
     id 'com.android.application'
 }
 
+// A source-only checkout uses the original text labels. The local debug build
+// includes rendered artwork when available, without bundling the 3D projects.
+def portArtPreview = providers.gradleProperty("portArtPreview").isPresent()
+def withPortArt = portArtPreview || file('local-art/res').isDirectory()
+if (portArtPreview) {
+    layout.buildDirectory.set(file("build/port-preview"))
+}
+
 android {
     namespace 'de.anderdonau.spacetrader'
     compileSdk 36
@@ -30,11 +38,23 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (portArtPreview) {
+                applicationIdSuffix ".artpreview"
+            }
+        }
         release {
             debuggable false
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.txt'
         }
+    }
+
+    if (withPortArt) {
+        sourceSets.debug.res.srcDirs += ['src/portArt/res', 'local-art/res']
+    }
+    if (portArtPreview) {
+        sourceSets.debug.res.srcDir 'src/portArtPreview/res'
     }
 
     flavorDimensions 'version'

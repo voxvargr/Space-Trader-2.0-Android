@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="cargo_name_size">16sp</dimen>
+    <style name="PriceListAction">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <!-- The ordinary build has no dependency on the local art library. -->
+    <style name="CargoAction" parent="BuySellButtons">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_gravity">center_vertical</item>
+        <item name="android:layout_marginEnd">6dp</item>
+        <item name="android:layout_marginBottom">3dp</item>
+        <item name="android:gravity">center</item>
+    </style>
+    <style name="CargoLabel">
+        <item name="android:textSize">@dimen/cargo_name_size</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:paddingEnd">3dp</item>
+    </style>
+    <style name="CargoLabel.Water" />
+    <style name="CargoLabel.Furs" />
+    <style name="CargoLabel.Food" />
+    <style name="CargoLabel.Ore" />
+    <style name="CargoLabel.Games" />
+    <style name="CargoLabel.Firearms" />
+    <style name="CargoLabel.Medicine" />
+    <style name="CargoLabel.Machines" />
+    <style name="CargoLabel.Narcotics" />
+    <style name="CargoLabel.Robots" />
+
+    <style name="PortScene">
+        <item name="android:visibility">gone</item>
+    </style>
+    <style name="YardScene" parent="PortScene" />
+    <style name="NewGameHeading">
+        <item name="android:textAppearance">?android:attr/textAppearanceLarge</item>
+    </style>
+</resources>

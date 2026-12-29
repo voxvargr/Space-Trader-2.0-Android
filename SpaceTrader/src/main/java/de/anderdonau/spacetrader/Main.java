@@ -323,7 +323,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 			window.setNavigationBarColor(Color.BLACK);
 		}
 		applySafeAreaPadding(findViewById(R.id.background), true);
-		applySafeAreaPadding(findViewById(R.id.navigation_drawer), true);
+		// DrawerLayout already offsets the menu below the action bar.
 	}
 
 	private void applySafeAreaPadding(final View view, final boolean includeActionBar) {

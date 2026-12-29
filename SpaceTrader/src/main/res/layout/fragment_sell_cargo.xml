@@ -45,6 +45,7 @@
 				android:layout_width="fill_parent"
 				android:layout_height="wrap_content"
 
+				android:shrinkColumns="1"
 				android:stretchColumns="1">
 
 			<TableRow
@@ -53,18 +54,17 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
 						android:text="12"
 						android:id="@+id/btnSellCargo1"
 						android:layout_column="0"
-						style="@style/BuySellButtons"
+						style="@style/CargoAction"
 						android:onClick="btnSellCargoCallback"/>
 
 				<TextView
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Water"
 						android:text="Water"
 						android:id="@+id/txtSellName1"
 						android:layout_column="1"
@@ -73,13 +73,10 @@
 						/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="All"
 						android:id="@+id/btnSellCargoAll1"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnSellCargoAllCallback"/>
 
 				<TextView
@@ -99,9 +96,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="23"
 						android:id="@+id/btnSellCargo2"
 						android:layout_column="0"
@@ -111,19 +106,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Furs"
 						android:text="Furs"
 						android:id="@+id/txtSellName2"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="All"
 						android:id="@+id/btnSellCargoAll2"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnSellCargoAllCallback"/>
 
 				<TextView
@@ -143,9 +136,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="34"
 						android:id="@+id/btnSellCargo3"
 						android:layout_column="0"
@@ -155,19 +146,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Food"
 						android:text="Food"
 						android:id="@+id/txtSellName3"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="All"
 						android:id="@+id/btnSellCargoAll3"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnSellCargoAllCallback"/>
 
 				<TextView
@@ -187,9 +176,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="45"
 						android:id="@+id/btnSellCargo4"
 						android:layout_column="0"
@@ -199,19 +186,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Ore"
 						android:text="Ore"
 						android:id="@+id/txtSellName4"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="All"
 						android:id="@+id/btnSellCargoAll4"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnSellCargoAllCallback"/>
 
 				<TextView
@@ -231,9 +216,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="56"
 						android:id="@+id/btnSellCargo5"
 						android:layout_column="0"
@@ -243,19 +226,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Games"
 						android:text="Games"
 						android:id="@+id/txtSellName5"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="All"
 						android:id="@+id/btnSellCargoAll5"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnSellCargoAllCallback"/>
 
 				<TextView
@@ -275,9 +256,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="67"
 						android:id="@+id/btnSellCargo6"
 						android:layout_column="0"
@@ -287,19 +266,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Firearms"
 						android:text="Firearms"
 						android:id="@+id/txtSellName6"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="All"
 						android:id="@+id/btnSellCargoAll6"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnSellCargoAllCallback"/>
 
 				<TextView
@@ -318,9 +295,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="78"
 						android:id="@+id/btnSellCargo7"
 						android:layout_column="0"
@@ -330,19 +305,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Medicine"
 						android:text="Medicine"
 						android:id="@+id/txtSellName7"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="All"
 						android:id="@+id/btnSellCargoAll7"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnSellCargoAllCallback"/>
 
 				<TextView
@@ -361,9 +334,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="89"
 						android:id="@+id/btnSellCargo8"
 						android:layout_column="0"
@@ -373,19 +344,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Machines"
 						android:text="Machines"
 						android:id="@+id/txtSellName8"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="All"
 						android:id="@+id/btnSellCargoAll8"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnSellCargoAllCallback"/>
 
 				<TextView
@@ -404,9 +373,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="90"
 						android:id="@+id/btnSellCargo9"
 						android:layout_column="0"
@@ -416,19 +383,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Narcotics"
 						android:text="Narcotics"
 						android:id="@+id/txtSellName9"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="All"
 						android:id="@+id/btnSellCargoAll9"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnSellCargoAllCallback"/>
 
 				<TextView
@@ -447,9 +412,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="01"
 						android:id="@+id/btnSellCargo10"
 						android:layout_column="0"
@@ -459,19 +422,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Robots"
 						android:text="Robots"
 						android:id="@+id/txtSellName10"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="All"
 						android:id="@+id/btnSellCargoAll10"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnSellCargoAllCallback"/>
 
 				<TextView

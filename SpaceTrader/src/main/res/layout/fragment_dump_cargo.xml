@@ -41,7 +41,7 @@
 			android:layout_below="@+id/textView"
 			android:layout_above="@+id/btnGroup">
 
-	<TableLayout
+	<TableLayout android:shrinkColumns="1"
 				android:layout_width="fill_parent"
 				android:layout_height="wrap_content"
 
@@ -53,12 +53,10 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
 						android:text="12"
 						android:id="@+id/btnDumpCargo1"
 						android:layout_column="0"
-						style="@style/BuySellButtons"
+						style="@style/CargoAction"
 						android:onClick="btnDumpCargoQty"
 						android:ellipsize="marquee"
 						android:singleLine="true"/>
@@ -67,6 +65,7 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Water"
 						android:text="Water"
 						android:id="@+id/textView2"
 						android:layout_column="1"
@@ -75,13 +74,10 @@
 						/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="Max"
 						android:id="@+id/btnDumpCargoAll1"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnDumpAllCargoQty"
 						android:ellipsize="marquee"
 						android:singleLine="true"/>
@@ -94,9 +90,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="23"
 						android:id="@+id/btnDumpCargo2"
 						android:layout_column="0"
@@ -108,19 +102,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Furs"
 						android:text="Furs"
 						android:id="@+id/textView3"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="Max"
 						android:id="@+id/btnDumpCargoAll2"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnDumpAllCargoQty"
 						android:ellipsize="marquee"
 						android:singleLine="true"/>
@@ -133,9 +125,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="34"
 						android:id="@+id/btnDumpCargo3"
 						android:layout_column="0"
@@ -147,19 +137,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Food"
 						android:text="Food"
 						android:id="@+id/textView4"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="Max"
 						android:id="@+id/btnDumpCargoAll3"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnDumpAllCargoQty"
 						android:ellipsize="marquee"
 						android:singleLine="true"/>
@@ -172,9 +160,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="45"
 						android:id="@+id/btnDumpCargo4"
 						android:layout_column="0"
@@ -186,19 +172,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Ore"
 						android:text="Ore"
 						android:id="@+id/textView5"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="Max"
 						android:id="@+id/btnDumpCargoAll4"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnDumpAllCargoQty"
 						android:ellipsize="marquee"
 						android:singleLine="true"/>
@@ -211,9 +195,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="56"
 						android:id="@+id/btnDumpCargo5"
 						android:layout_column="0"
@@ -225,19 +207,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Games"
 						android:text="Games"
 						android:id="@+id/textView6"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="Max"
 						android:id="@+id/btnDumpCargoAll5"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnDumpAllCargoQty"
 						android:ellipsize="marquee"
 						android:singleLine="true"/>
@@ -250,9 +230,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="67"
 						android:id="@+id/btnDumpCargo6"
 						android:layout_column="0"
@@ -264,19 +242,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Firearms"
 						android:text="Firearms"
 						android:id="@+id/textView7"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="Max"
 						android:id="@+id/btnDumpCargoAll6"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnDumpAllCargoQty"
 						android:ellipsize="marquee"
 						android:singleLine="true"/>
@@ -289,9 +265,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="78"
 						android:id="@+id/btnDumpCargo7"
 						android:layout_column="0"
@@ -303,19 +277,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Medicine"
 						android:text="Medicine"
 						android:id="@+id/textView8"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="Max"
 						android:id="@+id/btnDumpCargoAll7"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnDumpAllCargoQty"
 						android:ellipsize="marquee"
 						android:singleLine="true"/>
@@ -328,9 +300,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="89"
 						android:id="@+id/btnDumpCargo8"
 						android:layout_column="0"
@@ -342,19 +312,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Machines"
 						android:text="Machines"
 						android:id="@+id/textView9"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="Max"
 						android:id="@+id/btnDumpCargoAll8"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnDumpAllCargoQty"
 						android:ellipsize="marquee"
 						android:singleLine="true"/>
@@ -367,9 +335,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="90"
 						android:id="@+id/btnDumpCargo9"
 						android:layout_column="0"
@@ -381,19 +347,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Narcotics"
 						android:text="Narcotics"
 						android:id="@+id/textView10"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="Max"
 						android:id="@+id/btnDumpCargoAll9"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnDumpAllCargoQty"
 						android:ellipsize="marquee"
 						android:singleLine="true"/>
@@ -406,9 +370,7 @@
 					android:gravity="center_horizontal">
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="01"
 						android:id="@+id/btnDumpCargo10"
 						android:layout_column="0"
@@ -420,19 +382,17 @@
 						android:layout_width="wrap_content"
 						android:layout_height="wrap_content"
 						android:textAppearance="?android:attr/textAppearanceMedium"
+						style="@style/CargoLabel.Robots"
 						android:text="Robots"
 						android:id="@+id/textView11"
 						android:layout_column="1"
 						android:layout_gravity="center_vertical"/>
 
 				<de.anderdonau.spacetrader.DataTypes.STButton
-						style="@style/BuySellButtons"
-						android:layout_width="wrap_content"
-						android:layout_height="wrap_content"
+						style="@style/CargoAction"
 						android:text="Max"
 						android:id="@+id/btnDumpCargoAll10"
 						android:layout_column="2"
-						android:layout_gravity="center_horizontal"
 						android:onClick="btnDumpAllCargoQty"
 						android:ellipsize="marquee"
 						android:singleLine="true"/>

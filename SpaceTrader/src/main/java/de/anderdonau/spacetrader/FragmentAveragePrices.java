@@ -105,7 +105,10 @@ public class FragmentAveragePrices extends MyFragment {
 			int Price = gameState.StandardPrice(i, main.WarpSystem.size, main.WarpSystem.techLevel,
 				main.WarpSystem.politics,
 				(main.WarpSystem.visited ? main.WarpSystem.specialResources : -1));
-
+			if (main.WarpSystem.visited) {
+				Price = Price * gameState.localEconomyPriceModifier(gameState.WarpSystem, i) / 100;
+				if (de.anderdonau.spacetrader.DataTypes.Tradeitems.mTradeitems[i].doublePriceStatus == main.WarpSystem.status) Price = Price * 3 / 2;
+			}
 			if (Price > gameState.BuyPrice[i] && gameState.BuyPrice[i] > 0 && CURSYSTEM.qty[i] > 0) {
 				tv.setTypeface(null, Typeface.BOLD);
 				tvprice.setTypeface(null, Typeface.BOLD);

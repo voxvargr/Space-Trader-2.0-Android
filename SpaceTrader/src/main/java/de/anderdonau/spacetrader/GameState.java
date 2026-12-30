@@ -39,7 +39,11 @@ import de.anderdonau.spacetrader.DataTypes.StellarBody;
 import de.anderdonau.spacetrader.DataTypes.Tradeitems;
 import de.anderdonau.spacetrader.DataTypes.Weapons;
 
+import de.anderdonau.spacetrader.DataTypes.SaveGame_v121;
 public class GameState implements Serializable {
+	public Voyage voyage = new Voyage();
+
+	public int here() { return Mercenary[0].curSystem; }
 	public static       boolean       isValid                     = false;
 	// Add Ships, Weapons, Shields, and Gadgets that don't show up normally
 	public static final int           EXTRAWEAPONS                = 1;
@@ -744,9 +748,14 @@ public class GameState implements Serializable {
 	}
 
 	public GameState(Context context, String NameCommander) {
+		this(context, NameCommander, new Random());
+	}
+
+	GameState(Context context, String NameCommander, Random random) {
+		rand = random;
 		int i, j, k, d, x, y;
 		Boolean Redo, CloseFound, FreeWormhole;
-		SharedPreferences sp = context.getSharedPreferences("options", Context.MODE_PRIVATE);
+		SharedPreferences sp = context == null ? null : context.getSharedPreferences("options", Context.MODE_PRIVATE);
 
 		initializeBasic();
 
@@ -756,6 +765,7 @@ public class GameState implements Serializable {
 			this.NameCommander = NameCommander;
 		}
 
+		if (sp != null) {
 		Shortcut1 = sp.getInt("Shortcut1", Shortcut1);
 		Shortcut2 = sp.getInt("Shortcut2", Shortcut2);
 		Shortcut3 = sp.getInt("Shortcut3", Shortcut3);
@@ -775,6 +785,7 @@ public class GameState implements Serializable {
 		RemindLoans = sp.getBoolean("RemindLoans", RemindLoans);
 		SaveOnArrival = sp.getBoolean("SaveOnArrival", SaveOnArrival);
 		DebugEnabled = sp.getBoolean("DebugEnabled", DebugEnabled);
+		}
 
 		// Initialize Galaxy
 		i = 0;
@@ -882,10 +893,14 @@ public class GameState implements Serializable {
 
 		// Initialize mercenary list
 		Mercenary[0].nameIndex = 0;
+		if (sp == null) {
+			Mercenary[0].pilot = Mercenary[0].fighter = Mercenary[0].trader = Mercenary[0].engineer = 5;
+		} else {
 		Mercenary[0].pilot = sp.getInt("Pilot", 1);
 		Mercenary[0].fighter = sp.getInt("Fighter", 1);
 		Mercenary[0].trader = sp.getInt("Trader", 1);
 		Mercenary[0].engineer = sp.getInt("Engineer", 1);
+		}
 
 		i = 1;
 		while (i <= GameState.MAXCREWMEMBER) {
@@ -917,7 +932,7 @@ public class GameState implements Serializable {
 		}
 
 		// special individuals: Zeethibal, Jonathan Wild's Nephew
-		Mercenary[GameState.MAXCREWMEMBER - 1].curSystem = 255;
+		Mercenary[MAXCREWMEMBER - 1].curSystem = -1;
 
 		// Place special events
 		SolarSystem[GameState.ACAMARSYSTEM].special = GameState.MONSTERKILLED;
@@ -951,7 +966,7 @@ public class GameState implements Serializable {
 		for (i = 0; i < GameState.MAXSOLARSYSTEM; ++i) {
 			j = RealDistance(SolarSystem[GameState.NIXSYSTEM], SolarSystem[i]);
 			if (j >= 70 && j < d && SolarSystem[i].special < 0 &&
-				d != GameState.GEMULONSYSTEM && d != GameState.DALEDSYSTEM) {
+				i != GEMULONSYSTEM && i != DALEDSYSTEM && SolarSystem[NIXSYSTEM].special < 0) {
 				k = i;
 				d = j;
 			}
@@ -977,30 +992,13 @@ public class GameState implements Serializable {
 		}
 
 
-		d = 999;
-		k = -1;
-		for (i = 0; i < GameState.MAXSOLARSYSTEM; ++i) {
-			j = RealDistance(SolarSystem[GameState.GEMULONSYSTEM], SolarSystem[i]);
-			if (j >= 70 && j < d && SolarSystem[i].special < 0 &&
-				k != GameState.DALEDSYSTEM && k != GameState.GEMULONSYSTEM) {
-				k = i;
-				d = j;
-			}
-		}
+		k = Routes.dispatch(this, GEMULONSYSTEM, 6);
 		if (k >= 0) {
 			SolarSystem[k].special = GameState.ALIENINVASION;
 			SolarSystem[GameState.GEMULONSYSTEM].special = GameState.GEMULONRESCUED;
 		}
 
-		d = 999;
-		k = -1;
-		for (i = 0; i < GameState.MAXSOLARSYSTEM; ++i) {
-			j = RealDistance(SolarSystem[GameState.DALEDSYSTEM], SolarSystem[i]);
-			if (j >= 70 && j < d && SolarSystem[i].special < 0) {
-				k = i;
-				d = j;
-			}
-		}
+		k = Routes.dispatch(this, DALEDSYSTEM, 10);
 		if (k >= 0) {
 			SolarSystem[k].special = GameState.EXPERIMENT;
 			SolarSystem[GameState.DALEDSYSTEM].special = GameState.EXPERIMENTSTOPPED;
@@ -1123,11 +1121,6 @@ public class GameState implements Serializable {
 		Ship.hull = Ship.getType().hullStrength;
 		Ship.tribbles = 0;
 
-		if (SolarSystem[Mercenary[0].curSystem].bodies != null) {
-			for (i = 0; i < SolarSystem[Mercenary[0].curSystem].bodies.length; i++) {
-				SolarSystem[Mercenary[0].curSystem].bodies[i].discovered = true;
-			}
-		}
 
 		SkillPointsLeft = 16;
 	}
@@ -1241,6 +1234,7 @@ public class GameState implements Serializable {
 			this.ShipPrice[i] = g.ShipPrice[i];
 		}
 		ensureExpansionState();
+		voyage.restore(this, true);
 	}
 
 	public GameState(SaveGame_v111 g) {
@@ -1352,6 +1346,7 @@ public class GameState implements Serializable {
 			this.ShipPrice[i] = g.ShipPrice[i];
 		}
 		ensureExpansionState();
+		voyage.restore(this, true);
 	}
 
 	public GameState(SaveGame_v120 g) {
@@ -1501,6 +1496,16 @@ public class GameState implements Serializable {
 			this.ShipPrice[i] = getSavedInt(g.ShipPrice, i, this.ShipPrice[i]);
 		}
 		ensureExpansionState();
+		if (g instanceof SaveGame_v121) {
+			SaveGame_v121 saved = (SaveGame_v121) g;
+			voyage = saved.voyage;
+			CrewMember c = Mercenary[MAXCREWMEMBER];
+			c.pilot = saved.opponentSkills[0];
+			c.fighter = saved.opponentSkills[1];
+			c.trader = saved.opponentSkills[2];
+			c.engineer = saved.opponentSkills[3];
+		}
+		voyage.restore(this, !(g instanceof SaveGame_v121));
 	}
 
 
@@ -1639,7 +1644,7 @@ public class GameState implements Serializable {
 		system.dominantSpecies = local.nextInt(MAXALIENSPECIES);
 		system.controllingGuild = local.nextInt(MAXGUILD);
 		system.conflictLevel = Math.min(10, local.nextInt(6) + Politics.mPolitics[system.politics].strengthPirates / 2 + (system.status == WAR ? 3 : 0));
-		system.economyFocus = local.nextInt(MAXTRADEITEM);
+		system.economyFocus = Market.specialty(this, system, local);
 		system.discoveryValue = 10 + local.nextInt(90) + system.specialResources * 3 + system.techLevel * 5;
 		if (system.guildInfluence == null || system.guildInfluence.length != MAXGUILD) {
 			system.guildInfluence = new int[MAXGUILD];
@@ -1680,7 +1685,7 @@ public class GameState implements Serializable {
 				type = StellarBody.TRADE_MOON;
 			} else if (roll < 82) {
 				type = StellarBody.DERELICT;
-			} else if (roll < 91) {
+			} else if (roll < 85) {
 				type = StellarBody.ANCIENT_SITE;
 			} else if (roll < 96) {
 				type = StellarBody.PIRATE_BASE;
@@ -1690,13 +1695,12 @@ public class GameState implements Serializable {
 			int guild = local.nextInt(100) < 55 ? system.controllingGuild : local.nextInt(MAXGUILD);
 			int danger = Math.min(10, local.nextInt(5) + system.conflictLevel / 2 + (type == StellarBody.PIRATE_BASE ? 5 : 0) + (type == StellarBody.DERELICT ? 2 : 0));
 			int resources = Math.min(10, local.nextInt(7) + (system.specialResources == MINERALRICH ? 3 : 0) + (type == StellarBody.ASTEROID_BELT ? 3 : 0));
-			int market = Math.min(10, local.nextInt(4) + (system.techLevel / 2) + (type == StellarBody.ORBITAL_STATION || type == StellarBody.TRADE_MOON ? 4 : 0));
+			int market = type == StellarBody.ORBITAL_STATION || type == StellarBody.TRADE_MOON ?
+				4 + local.nextInt(7) : (type == StellarBody.OCEAN_WORLD && local.nextInt(4) == 0 ? 3 : 0);
 			int quest = Math.min(10, local.nextInt(6) + (danger / 2) + (system.status == UNEVENTFUL ? 0 : 2));
-			int anomaly = Math.min(10, local.nextInt(7) + (type == StellarBody.ANCIENT_SITE ? 4 : 0) + (system.special >= 0 ? 2 : 0));
+			int anomaly = type == StellarBody.ANCIENT_SITE ? 5 + local.nextInt(6) : local.nextInt(5);
 			system.bodies[i] = new StellarBody(type, i + 1, (local.nextInt(100) < 65 ? system.dominantSpecies : local.nextInt(MAXALIENSPECIES)), guild, danger, resources, market, quest, anomaly);
-			if (idx == Mercenary[0].curSystem) {
-				system.bodies[i].discovered = true;
-			}
+			if (i == 0) system.bodies[i].discovered = true;
 		}
 	}
 
@@ -1799,46 +1803,50 @@ public class GameState implements Serializable {
 	}
 
 	private boolean hasEmptyCargoBaysForConversion(int bayCost) {
-		return Ship.FilledCargoBays() <= Ship.TotalCargoBays() - bayCost;
+		return Ship.getType().cargoBays + CustomCargoDelta - bayCost >= 1
+			&& Ship.FilledCargoBays() <= Ship.TotalCargoBays() - bayCost;
 	}
+
+	static final int[] REFIT_PRICES = {4000,3500,3000,2500,3000,5000};
 
 	public String customizeShip(int option) {
 		int bayCost = 5;
+		int[] prices = REFIT_PRICES;
+		if (option < 0 || option >= prices.length) return "Unknown refit.";
+		if (ToSpend() < prices[option]) return "Need " + prices[option] + " available credits.";
+		if (option == 5 && CustomHullBonus + 10 > Math.min(200, Ship.getType().hullStrength))
+			return "The bulkheads are fully reinforced.";
+		if (((option == 0 || option == 4) && CustomWeaponSlots >= 2) || (option == 1 && CustomShieldSlots >= 2)
+				|| ((option == 2 || option == 3) && CustomGadgetSlots >= 2)) return "This hull can take only two extra mounts of each kind.";
 		switch (option) {
 			case 0:
 				if (!hasEmptyCargoBaysForConversion(bayCost)) { return "You need at least five empty cargo bays before the yard can cut into the hold."; }
 				if (EffectiveWeaponSlots() >= GameState.MAXWEAPON) { return "Weapon hardpoints are already at the chassis limit."; }
-				if (Credits < 4000) { return "Need 4000 credits for a reinforced weapon hardpoint."; }
-				Credits -= 4000; CustomCargoDelta -= bayCost; CustomWeaponSlots++;
+				Credits -= prices[option]; CustomCargoDelta -= bayCost; CustomWeaponSlots++;
 				return "The shipyard removes five cargo bays and installs a weapon hardpoint.";
 			case 1:
 				if (!hasEmptyCargoBaysForConversion(bayCost)) { return "You need at least five empty cargo bays before the yard can cut into the hold."; }
 				if (EffectiveShieldSlots() >= GameState.MAXSHIELD) { return "Shield sockets are already at the chassis limit."; }
-				if (Credits < 3500) { return "Need 3500 credits for a shield socket."; }
-				Credits -= 3500; CustomCargoDelta -= bayCost; CustomShieldSlots++;
+				Credits -= prices[option]; CustomCargoDelta -= bayCost; CustomShieldSlots++;
 				return "The shipyard gives up five cargo bays and wires in another shield socket.";
 			case 2:
 				if (!hasEmptyCargoBaysForConversion(bayCost)) { return "You need at least five empty cargo bays before the yard can cut into the hold."; }
 				if (EffectiveGadgetSlots() >= GameState.MAXGADGET) { return "Gadget bays are already at the chassis limit."; }
-				if (Credits < 3000) { return "Need 3000 credits for a utility/gadget bay."; }
-				Credits -= 3000; CustomCargoDelta -= bayCost; CustomGadgetSlots++;
+				Credits -= prices[option]; CustomCargoDelta -= bayCost; CustomGadgetSlots++;
 				return "A cargo partition becomes a new utility bay.";
 			case 3:
 				if (EffectiveWeaponSlots() <= 0 || FilledSlots(Ship.weapon) > EffectiveWeaponSlots() - 1) { return "Remove or sell a weapon first; that hardpoint is still occupied."; }
 				if (EffectiveGadgetSlots() >= GameState.MAXGADGET) { return "No room for more gadget bays."; }
-				if (Credits < 2500) { return "Need 2500 credits to convert a weapon hardpoint into a utility bay."; }
-				Credits -= 2500; CustomWeaponSlots--; CustomGadgetSlots++;
+				Credits -= prices[option]; CustomWeaponSlots--; CustomGadgetSlots++;
 				return "A weapon mount is stripped out and rebuilt as a utility bay.";
 			case 4:
 				if (EffectiveShieldSlots() <= 0 || FilledSlots(Ship.shield) > EffectiveShieldSlots() - 1) { return "Remove or sell a shield first; that socket is still occupied."; }
 				if (EffectiveWeaponSlots() >= GameState.MAXWEAPON) { return "No room for more weapon hardpoints."; }
-				if (Credits < 3000) { return "Need 3000 credits to convert a shield socket into a weapon hardpoint."; }
-				Credits -= 3000; CustomShieldSlots--; CustomWeaponSlots++;
+				Credits -= prices[option]; CustomShieldSlots--; CustomWeaponSlots++;
 				return "A shield socket is rerouted into a compact weapon hardpoint.";
 			case 5:
 				if (!hasEmptyCargoBaysForConversion(bayCost)) { return "You need at least five empty cargo bays before the yard can reinforce the bulkheads."; }
-				if (Credits < 5000) { return "Need 5000 credits for bulkhead reinforcement."; }
-				Credits -= 5000; CustomCargoDelta -= bayCost; CustomHullBonus += 10;
+				Credits -= prices[option]; CustomCargoDelta -= bayCost; CustomHullBonus += 10;
 				Ship.hull += 10;
 				return "Five cargo bays become reinforced bulkheads. Maximum hull rises by 10.";
 			default:
@@ -1904,7 +1912,7 @@ public class GameState implements Serializable {
 		}
 		for (int i = 0; i < GameState.MAXCREW; i++) {
 			if (Ship.crew[i] == crewIndex) {
-				return i + 1;
+				return 1;
 			}
 		}
 		return 0;
@@ -1919,17 +1927,11 @@ public class GameState implements Serializable {
 	}
 
 	public boolean travelDutyCanAffectFlagship(int duty) {
-		if (duty != TRAVELDUTY_REPAIR || !playerFleetIsTraveling()) {
-			return true;
-		}
-		return travelDutyShipNumber(duty) <= 1;
+		return true;
 	}
 
 	public int escortRepairSupportBonus() {
-		if (!playerFleetIsTraveling() || TravelRepairCrew < 0 || travelDutyShipNumber(TRAVELDUTY_REPAIR) <= 1) {
-			return 0;
-		}
-		return Math.max(1, Math.min(2, travelDutySkillBonus(TRAVELDUTY_REPAIR)));
+		return 0;
 	}
 
 	public void sanitizeTravelDuties() {
@@ -2059,15 +2061,7 @@ public class GameState implements Serializable {
 	}
 
 	public int getPlayerTravelFleetSize() {
-		int ships = 1;
-		if (Ship != null && Ship.crew != null) {
-			for (int i = 1; i < GameState.MAXCREW; i++) {
-				if (isTravelCrewAvailable(Ship.crew[i])) {
-					ships++;
-				}
-			}
-		}
-		return Math.max(1, Math.min(MAXENCOUNTERFLEETSIZE, ships));
+		return voyage.company.escort() ? 2 : 1;
 	}
 
 	public boolean encounterCanHaveFleet() {
@@ -2114,9 +2108,7 @@ public class GameState implements Serializable {
 		}
 		int size = player ? EncounterPlayerFleetSize : EncounterOpponentFleetSize;
 		int bonus = Math.max(0, Math.min(4, size - 1));
-		if (player) {
-			bonus += escortRepairSupportBonus();
-		}
+		if (player) return voyage.company.escort() ? 1 : 0;
 		return Math.max(0, Math.min(4, bonus));
 	}
 
@@ -2125,7 +2117,7 @@ public class GameState implements Serializable {
 		int wanted = 3 + GetRandom(4);
 		int moved = 0;
 		for (int i = 1; i < MAXCREWMEMBER && moved < wanted; i++) {
-			if (i == Ship.crew[1] || i == Ship.crew[2]) { continue; }
+			if (i == MAXCREWMEMBER-1 || voyage.company.unavailable(i) || getTravelCrewShipNumber(i) > 0) continue;
 			if (GetRandom(100) < 18 || Mercenary[i].curSystem < 0 || Mercenary[i].curSystem >= MAXSOLARSYSTEM) {
 				Mercenary[i].curSystem = current;
 				// Local job boards now occasionally produce specialists instead of only generalists.
@@ -2144,67 +2136,6 @@ public class GameState implements Serializable {
 
 	public boolean DebugCanTravelAnywhere() {
 		return DebugEnabled && DebugUnlimitedFuel;
-	}
-
-	public String acceptLocalGuildContract() {
-		if (ActiveContractType != CONTRACT_NONE) {
-			return "You already have an active guild contract. Complete or fail it before accepting another.";
-		}
-		SolarSystem current = SolarSystem[Mercenary[0].curSystem];
-		int guild = current.controllingGuild;
-		int destination = GetRandom(MAXSOLARSYSTEM);
-		int tries = 0;
-		while ((destination == Mercenary[0].curSystem || SolarSystem[destination].special >= 0) && tries < 80) {
-			destination = GetRandom(MAXSOLARSYSTEM);
-			tries++;
-		}
-		int distance = Math.max(1, RealDistance(current, SolarSystem[destination]));
-		ActiveContractGuild = guild;
-		ActiveContractDestination = destination;
-		ActiveContractDeadline = Days + Math.max(4, (distance / 8) + 5 + GetRandom(6));
-		ActiveContractReward = 500 + distance * (20 + current.techLevel * 4) + current.conflictLevel * 100 + GetRandom(600);
-		ActiveContractCargo = current.economyFocus;
-		ActiveContractAmount = 1 + GetRandom(3 + Math.max(1, TradeNetworkLevel));
-		ActiveContractProgress = 0;
-		ActiveContractRequired = 1;
-
-		if (guild == GUILD_EXPLORERS || guild == GUILD_SCIENTISTS) {
-			ActiveContractType = CONTRACT_SURVEY;
-			ActiveContractRequired = 2 + GetRandom(2 + Math.max(1, ScannerLevel));
-			ActiveContractReward += ActiveContractRequired * 180;
-		} else if (guild == GUILD_MERCENARIES) {
-			ActiveContractType = CONTRACT_BOUNTY;
-			ActiveContractRequired = 1 + GetRandom(2 + Math.max(1, CombatTacticsLevel));
-			ActiveContractReward += ActiveContractRequired * 350;
-		} else if (guild == GUILD_PIRATES) {
-			ActiveContractType = CONTRACT_SMUGGLE;
-			ActiveContractCargo = (GetRandom(100) < 55) ? NARCOTICS : FIREARMS;
-			ActiveContractReward += 600 + ActiveContractAmount * 250;
-		} else if (guild == GUILD_MINERS && GetRandom(100) < 45) {
-			ActiveContractType = CONTRACT_SURVEY;
-			ActiveContractCargo = ORE;
-			ActiveContractRequired = 2 + GetRandom(3);
-			ActiveContractReward += ActiveContractRequired * 160;
-		} else {
-			ActiveContractType = CONTRACT_DELIVERY;
-			ActiveContractReward += ActiveContractAmount * 160;
-		}
-
-		if (ActiveContractType == CONTRACT_DELIVERY || ActiveContractType == CONTRACT_SMUGGLE) {
-			int free = Ship.TotalCargoBays() - Ship.FilledCargoBays();
-			int extraFree = ActiveContractType == CONTRACT_SMUGGLE ? SmugglerHoldLevel - 1 : 0;
-			if (free + extraFree < ActiveContractAmount) {
-				clearGuildContract();
-				return "The guild has a " + contractName() + " available, but it requires " + ActiveContractAmount + " open cargo space. Upgrade your ship or free cargo bays.";
-			}
-			int loadedInCargo = Math.min(free, ActiveContractAmount);
-			Ship.cargo[ActiveContractCargo] += loadedInCargo;
-			BuyingPrice[ActiveContractCargo] += 0;
-			ActiveContractProgress = loadedInCargo;
-			ActiveContractRequired = ActiveContractAmount;
-		}
-
-		return "Accepted " + contractName() + " for the " + getGuildName(guild) + ". Destination: " + getSystemLabel(destination) + ". Deadline: day " + ActiveContractDeadline + ". Reward: " + ActiveContractReward + " credits. Objective: " + activeContractObjectiveLine();
 	}
 
 	public String contractName() {
@@ -2242,37 +2173,8 @@ public class GameState implements Serializable {
 	}
 
 	public String checkGuildContractArrival() {
-		if (ActiveContractType == CONTRACT_NONE) {
-			return "";
-		}
-		if (Days > ActiveContractDeadline) {
-			return failGuildContract("You missed the day " + ActiveContractDeadline + " deadline for the " + getGuildName(ActiveContractGuild) + ".");
-		}
-		if (Mercenary[0].curSystem != ActiveContractDestination) {
-			return "";
-		}
-		if (ActiveContractType == CONTRACT_DELIVERY || ActiveContractType == CONTRACT_SMUGGLE) {
-			if (Ship.cargo[ActiveContractCargo] + (ActiveContractType == CONTRACT_SMUGGLE ? Math.max(0, SmugglerHoldLevel - 1) : 0) < ActiveContractAmount) {
-				return failGuildContract("You arrived, but the required cargo is missing.");
-			}
-			int remove = Math.min(Ship.cargo[ActiveContractCargo], ActiveContractAmount);
-			Ship.cargo[ActiveContractCargo] -= remove;
-			return completeGuildContract("Delivery confirmed at the destination.");
-		}
-		return "Guild contract destination reached. Objective: " + activeContractObjectiveLine();
+		return voyage.jobs.arrival(this);
 	}
-
-	public String advanceActiveContractProgress(int type, int amount) {
-		if (ActiveContractType != type || Mercenary[0].curSystem != ActiveContractDestination) {
-			return "";
-		}
-		ActiveContractProgress = Math.min(ActiveContractRequired, ActiveContractProgress + Math.max(1, amount));
-		if (ActiveContractProgress >= ActiveContractRequired) {
-			return completeGuildContract("Objective complete.");
-		}
-		return " Contract progress: " + ActiveContractProgress + "/" + ActiveContractRequired + ".";
-	}
-
 	public String completeGuildContract(String reason) {
 		if (ActiveContractType == CONTRACT_NONE) {
 			return "";
@@ -2283,10 +2185,6 @@ public class GameState implements Serializable {
 		}
 		if (ActiveContractType == CONTRACT_SURVEY) {
 			SurveyData += 2;
-		} else if (ActiveContractType == CONTRACT_BOUNTY) {
-			BountyVouchers += 1;
-		} else if (ActiveContractType == CONTRACT_SMUGGLE) {
-			PoliceRecordScore -= Math.max(1, 3 - SmugglerHoldLevel);
 		}
 		String completed = reason + " Guild contract complete: " + contractName() + ". Paid " + ActiveContractReward + " credits by the " + getGuildName(ActiveContractGuild) + ".";
 		clearGuildContract();
@@ -2303,6 +2201,7 @@ public class GameState implements Serializable {
 	}
 
 	public void clearGuildContract() {
+		voyage.jobs.clear();
 		ActiveContractType = CONTRACT_NONE;
 		ActiveContractGuild = -1;
 		ActiveContractDestination = -1;
@@ -2318,11 +2217,7 @@ public class GameState implements Serializable {
 		if (systemIndex < 0 || systemIndex >= MAXSOLARSYSTEM || SolarSystem[systemIndex] == null) {
 			return "unknown";
 		}
-		int name = SolarSystem[systemIndex].nameIndex;
-		if (name < 120) {
-			return "system #" + systemIndex;
-		}
-		return "frontier system #" + systemIndex;
+		return Names.of(SolarSystem[systemIndex].nameIndex);
 	}
 
 	public int moduleLevel(int module) {
@@ -2350,6 +2245,10 @@ public class GameState implements Serializable {
 	}
 
 	public String upgradeModule(int module) {
+		return moduleQuote(module,true);
+	}
+
+	String moduleQuote(int module, boolean buy) {
 		int level = moduleLevel(module);
 		if (level >= 5) {
 			return moduleName(module) + " is already maxed at level 5.";
@@ -2360,7 +2259,7 @@ public class GameState implements Serializable {
 		int surveyCost = module == 0 || module == 3 ? next * 2 : next;
 		int relicCost = next >= 4 ? 1 : 0;
 		int exoticCost = next >= 5 ? 1 : 0;
-		if (Credits < creditCost || SalvageParts < salvageCost || SurveyData < surveyCost || AlienRelics < relicCost || ExoticMatter < exoticCost) {
+		if (!buy || ToSpend() < creditCost || SalvageParts < salvageCost || SurveyData < surveyCost || AlienRelics < relicCost || ExoticMatter < exoticCost) {
 			return "Need " + creditCost + " credits, " + salvageCost + " salvage, " + surveyCost + " survey data" + (relicCost > 0 ? ", " + relicCost + " relic" : "") + (exoticCost > 0 ? ", " + exoticCost + " exotic matter" : "") + " to upgrade " + moduleName(module) + " to level " + next + ".";
 		}
 		Credits -= creditCost;
@@ -2781,18 +2680,20 @@ public class GameState implements Serializable {
 		return 1 + GetRandom(5) + GetRandom(6);
 	}
 
+	boolean canHire(int i) {
+		return i > 0 && i < MAXCREWMEMBER && (i != MAXCREWMEMBER-1 || WildStatus == 2)
+			&& !voyage.company.unavailable(i) && getTravelCrewShipNumber(i) == 0
+			&& Mercenary[i].curSystem == here();
+	}
 	int GetForHire() {
 		int ForHire = -1;
 		int bestScore = -1;
 		int i;
 
 		for (i = 1; i < MAXCREWMEMBER; ++i) {
-			if (i == Ship.crew[1] || i == Ship.crew[2]) {
-				continue;
-			}
-			if (Mercenary[i].curSystem == Mercenary[0].curSystem) {
+			if (canHire(i)) {
 				int score = Mercenary[i].pilot + Mercenary[i].fighter + Mercenary[i].trader + Mercenary[i].engineer;
-				if (score > bestScore || (score == bestScore && GetRandom(2) == 0)) {
+				if (score > bestScore) {
 					bestScore = score;
 					ForHire = i;
 				}
@@ -2807,7 +2708,7 @@ public class GameState implements Serializable {
 
 	public int MercenaryPriceHire(int idx) {
 		int price;
-		if (idx < 0 || (idx >= MAXCREWMEMBER && WildStatus == 2)) {
+		if (idx < 0 || idx >= MAXCREWMEMBER || (idx == MAXCREWMEMBER-1 && WildStatus == 2)) {
 			price = 0; // This would be Zeethibal, who joins for free after Wild's quest.
 		} else {
 			price =
@@ -2845,13 +2746,13 @@ public class GameState implements Serializable {
 			++r;
 		}
 
-		if (InvasionStatus >= 1 && InvasionStatus < 7) {
+		if (InvasionStatus >= 1 && InvasionStatus <= 7) {
 			++r;
 		} else if (SolarSystem[GEMULONSYSTEM].special == GETFUELCOMPACTOR) {
 			++r;
 		}
 
-		if (ExperimentStatus >= 1 && ExperimentStatus < 11) {
+		if (ExperimentStatus >= 1 && ExperimentStatus <= 11) {
 			++r;
 		}
 
@@ -2879,7 +2780,8 @@ public class GameState implements Serializable {
 	}
 
 	public int CurrentWorth() {
-		return (CurrentShipPrice(false) + Credits - Debt + (MoonBought ? COSTMOON : 0));
+		return CurrentShipPrice(false) + Credits - Debt + (MoonBought ? COSTMOON : 0)
+			+ voyage.company.value() + voyage.company.basis + voyage.company.cargoCost;
 	}
 
 	public int CurrentShipPrice(boolean ForInsurance) {
@@ -3005,7 +2907,8 @@ public class GameState implements Serializable {
 		if (!ReserveMoney) {
 			return Credits;
 		}
-		return Math.max(0, Credits - MercenaryMoney() - InsuranceMoney());
+		return Math.max(0, Credits - MercenaryMoney() - InsuranceMoney()
+			- (voyage.company.escort() ? voyage.company.wage(this) : 0));
 	}
 
 	public int GetFirstEmptySlot(int Slots, int[] Item) {
@@ -3166,6 +3069,15 @@ public class GameState implements Serializable {
 		return Price;
 	}
 
+	void reprice(int good, int system) {
+		if (here() != system) return;
+		int[] buy = BuyPrice.clone(), sell = SellPrice.clone();
+		DeterminePrices(system);
+		for (int i=0; i<MAXTRADEITEM; i++) if (i!=good) {
+			BuyPrice[i] = buy[i];
+			SellPrice[i] = sell[i];
+		}
+	}
 	public void DeterminePrices(int SystemID) {
 		// *************************************************************************
 		// Determine prices in specified system (changed from Current System) SjG
@@ -3292,11 +3204,11 @@ public class GameState implements Serializable {
 		if (Opp == FAMOUSCAPTAIN) {
 			// we just fudge for the Famous Captains' Ships...
 			Opponent.type = MAXSHIPTYPE - 1;
-			for (i = 0; i < MAXSHIELD; i++) {
+			for (i = 0; i < Opponent.getType().shieldSlots; i++) {
 				Opponent.shield[i] = REFLECTIVESHIELD;
 				Opponent.shieldStrength[i] = RSHIELDPOWER;
 			}
-			for (i = 0; i < MAXWEAPON; i++) {
+			for (i = 0; i < Opponent.getType().weaponSlots; i++) {
 				Opponent.weapon[i] = MILITARYLASERWEAPON;
 			}
 			Opponent.gadget[0] = TARGETINGSYSTEM;
@@ -3381,6 +3293,8 @@ public class GameState implements Serializable {
 			++j;
 		}
 
+		if (Opp == PIRATE && voyage.jobs.warrant(this,WarpSystem) && voyage.jobs.active != null
+				&& (voyage.localHunt>=0 || GetRandom(3)==0)) Opponent.type = voyage.jobs.active.hull;
 		if (Opp == MANTIS) {
 			Opponent.type = MANTISTYPE;
 		} else {
@@ -3402,40 +3316,13 @@ public class GameState implements Serializable {
 		} else {
 			d = Opponent.getType().gadgetSlots;
 		}
-		for (i = 0; i < d; ++i) {
-			e = 0;
-			f = 0;
-			while (e < Tries) {
-				k = GetRandom(100);
-				j = 0;
-				sum = Gadgets.mGadgets[0].chance;
-				while (k < sum) {
-					if (j >= MAXGADGETTYPE - 1) {
-						break;
-					}
-					++j;
-					sum += Gadgets.mGadgets[j].chance;
-				}
-				if (!Opponent.HasGadget(j)) {
-					if (j > f) {
-						f = j;
-					}
-				}
-				++e;
-			}
-			Opponent.gadget[i] = f;
-		}
+		for (i = 0; i < d; ++i) Opponent.gadget[i] = Combat.draw(this, Combat.GADGET, Opp);
 		for (i = d; i < MAXGADGET; ++i) {
 			Opponent.gadget[i] = -1;
 		}
 
 		// Determine the number of cargo bays
-		Bays = Opponent.getType().cargoBays;
-		for (i = 0; i < MAXGADGET; ++i) {
-			if (Opponent.gadget[i] == EXTRABAYS) {
-				Bays += 5;
-			}
-		}
+		Bays = Opponent.TotalCargoBays();
 
 		// Fill the cargo bays
 		for (i = 0; i < MAXTRADEITEM; ++i) {
@@ -3498,27 +3385,7 @@ public class GameState implements Serializable {
 		} else {
 			d = Opponent.getType().weaponSlots;
 		}
-		for (i = 0; i < d; ++i) {
-			e = 0;
-			f = 0;
-			while (e < Tries) {
-				k = GetRandom(100);
-				j = 0;
-				sum = Weapons.mWeapons[0].chance;
-				while (k < sum) {
-					if (j >= MAXWEAPONTYPE - 1) {
-						break;
-					}
-					++j;
-					sum += Weapons.mWeapons[j].chance;
-				}
-				if (j > f) {
-					f = j;
-				}
-				++e;
-			}
-			Opponent.weapon[i] = f;
-		}
+		for (i = 0; i < d; ++i) Opponent.weapon[i] = Combat.draw(this, Combat.WEAPON, Opp);
 		for (i = d; i < MAXWEAPON; ++i) {
 			Opponent.weapon[i] = -1;
 		}
@@ -3539,26 +3406,7 @@ public class GameState implements Serializable {
 			d = Opponent.getType().shieldSlots;
 		}
 		for (i = 0; i < d; ++i) {
-			e = 0;
-			f = 0;
-
-			while (e < Tries) {
-				k = GetRandom(100);
-				j = 0;
-				sum = Shields.mShields[0].chance;
-				while (k < sum) {
-					if (j >= MAXSHIELDTYPE - 1) {
-						break;
-					}
-					++j;
-					sum += Shields.mShields[j].chance;
-				}
-				if (j > f) {
-					f = j;
-				}
-				++e;
-			}
-			Opponent.shield[i] = f;
+			Opponent.shield[i] = Combat.draw(this, Combat.SHIELD, Opp);
 
 			j = 0;
 			k = 0;

@@ -135,7 +135,13 @@ public class FragmentSystemInformation extends MyFragment {
 		textView = (TextView) rootView.findViewById(R.id.strSysInfoConflict);
 		textView.setText(CURSYSTEM.conflictLevel + "/10");
 		textView = (TextView) rootView.findViewById(R.id.strSysInfoDeepIntel);
-		textView.setText(gameState.systemIntelSummary(CURSYSTEM));
+		Voyage v = gameState.voyage;
+		String note = v.company.disabled() ? "Mayday at " + gameState.getSystemLabel(v.company.location) + " by day " + v.company.deadline + ". See Fleet."
+				: gameState.ActiveContractType != GameState.CONTRACT_NONE ? v.jobs.objective(gameState) + " Due day " + gameState.ActiveContractDeadline + "."
+				: v.jobs.pump>=0 ? "Machines to " + gameState.getSystemLabel(v.jobs.pump) + " by day " + v.jobs.pumpDue + "."
+				: !v.headline.isEmpty() ? v.headline : "Specialty · " + de.anderdonau.spacetrader.DataTypes.Tradeitems.mTradeitems[CURSYSTEM.economyFocus].name;
+		textView.setText(note);
+		textView.setOnClickListener(view -> main.changeFragment(Main.FRAGMENTS.MISSIONS));
 
 		Button btn = (Button) rootView.findViewById(R.id.btnSpecialEvent);
 		if (CURSYSTEM.special > 0 && gameState.OpenQuests() < 3) {
@@ -189,7 +195,12 @@ public class FragmentSystemInformation extends MyFragment {
 		} else {
 			btn.setVisibility(View.VISIBLE);
 		}
-
+		boolean classic = btn.getVisibility() == View.VISIBLE;
+		if (!classic && (v.jobs.water(gameState)>=0 || v.jobs.pump==gameState.here() || v.jobs.ready)) {
+			btn.setText("Special");
+			btn.setVisibility(View.VISIBLE);
+			btn.setOnClickListener(view -> main.changeFragment(Main.FRAGMENTS.MISSIONS));
+		}
 		if (CURSYSTEM.special > -1) {
 			if (CURSYSTEM.special == GameState.MONSTERKILLED && gameState.MonsterStatus == 2) {
 				gameState.addNewsEvent(GameState.MONSTERKILLED);
@@ -421,7 +432,7 @@ public class FragmentSystemInformation extends MyFragment {
 		// feel like they know something about the route, guilds, and current pressure.
 		if (CURSYSTEM != null) {
 			news += "\nPort Authority Advisory: " + gameState.systemTravelAdvisory(CURSYSTEM);
-			news += "\nDockside Rumor: " + gameState.systemRumorLine(CURSYSTEM);
+			news += "\n" + gameState.systemRumorLine(CURSYSTEM) + "\n" + gameState.systemHistoryLine(CURSYSTEM);
 		}
 
 		// character-specific news.
@@ -471,9 +482,7 @@ public class FragmentSystemInformation extends MyFragment {
 		for (i = 0; i < GameState.MAXSOLARSYSTEM; i++) {
 			if (i != COMMANDER.curSystem &&
 				((gameState.RealDistance(CURSYSTEM,
-					gameState.SolarSystem[i]) <= ShipTypes.ShipTypes[gameState.Ship.type].fuelTanks) || (gameState
-					.WormholeExists(COMMANDER.curSystem, i))) &&
-				gameState.SolarSystem[i].status > 0) {
+					gameState.SolarSystem[i]) <= gameState.Ship.GetFuelTanks()) || gameState.WormholeExists(COMMANDER.curSystem, i))) {
 				// Special stories that always get shown: moon, millionaire
 				if (gameState.SolarSystem[i].special == GameState.MOONFORSALE) {
 					news += "\nSeller in " + main.GetSystemName(i) + " System has Utopian Moon available.";
@@ -482,7 +491,7 @@ public class FragmentSystemInformation extends MyFragment {
 					news +=
 						"\nCollector in " + main.GetSystemName(i) + " System seeks to purchase Tribbles.";
 				}
-
+				if (gameState.SolarSystem[i].status<=0) continue;
 				// And not-always-shown stories
 				if (gameState.GetRandom(
 					100) <= GameState.STORYPROBABILITY * CURSYSTEM.techLevel + 10 * (5 - GameState
@@ -553,6 +562,18 @@ public class FragmentSystemInformation extends MyFragment {
 			}
 		}
 
+		if (!gameState.voyage.headline.isEmpty()) news = gameState.voyage.headline + "\n" + news;
+		if (!gameState.MoonBought) {
+			int nearest = -1, best = Routes.FAR;
+			Routes routes = gameState.voyage.routes(gameState);
+			for (int n=0; n<GameState.MAXSOLARSYSTEM; n++) {
+				if (gameState.SolarSystem[n].special==GameState.MOONFORSALE && routes.jumps(n)<best) {
+					nearest=n;
+					best=routes.jumps(n);
+				}
+			}
+			if (nearest>=0 && best>1 && best<=5) news += "\nMoon broker taking calls in " + gameState.getSystemLabel(nearest) + ".";
+		}
 		while (news.startsWith("\n")) {
 			news = news.substring(1);
 		}
@@ -571,7 +592,16 @@ public class FragmentSystemInformation extends MyFragment {
 		SpecialEvents.SpecialEvent Event = SpecialEvents.mSpecialEvent[CURSYSTEM.special];
 		Popup popup;
 
-		if (Event.justAMessage) {
+		if (CURSYSTEM.special == GameState.ALIENINVASION || CURSYSTEM.special == GameState.EXPERIMENT) {
+			int dest = CURSYSTEM.special == GameState.EXPERIMENT ? GameState.DALEDSYSTEM : GameState.GEMULONSYSTEM;
+			int days = dest==GameState.DALEDSYSTEM ? 10 : 6;
+			int hops = gameState.voyage.routes(gameState).jumps(dest);
+			String route = hops==Routes.FAR ? "No route with this ship." : hops+" jump(s) at full range.";
+			new android.app.AlertDialog.Builder(main).setTitle(Event.title)
+				.setMessage(Event.questStringID+"\n"+route+" Due day "+(gameState.Days+days)+"."
+						+(hops>days?" You need a longer-range ship or a shortcut.":""))
+				.setNegativeButton("Later",null).setPositiveButton("Accept",(d,i)->{ specialStep2(); main.saveGame(); }).show();
+		} else if (Event.justAMessage) {
 			popup = new Popup(main, Event.title, Event.questStringID, "", "OK", main.cbShowNextPopup);
 			main.addPopup(popup);
 			specialStep2();
@@ -854,8 +884,7 @@ public class FragmentSystemInformation extends MyFragment {
 					main.cbShowNextPopup);
 				main.addPopup(popup);
 				i = gameState.GetRandom(GameState.MAXTRADEITEM);
-				gameState.Ship.cargo[i] += 3;
-				gameState.BuyingPrice[i] += Event.price;
+				Market.load(gameState,i,3,Event.price);
 				break;
 
 			case GameState.INSTALLLIGHTNINGSHIELD:
@@ -898,7 +927,7 @@ public class FragmentSystemInformation extends MyFragment {
 
 			case GameState.GETFUELCOMPACTOR:
 				FirstEmptySlot = gameState.GetFirstEmptySlot(
-					ShipTypes.ShipTypes[gameState.Ship.type].gadgetSlots, gameState.Ship.gadget);
+					gameState.EffectiveGadgetSlots(), gameState.Ship.gadget);
 				if (FirstEmptySlot < 0) {
 					popup = new Popup(main, "Not Enough Slots",
 						"You have already filled all of your available slots for this type of item.", "", "OK",

@@ -41,12 +41,11 @@ public class FragmentStartNewGame extends MyFragment {
 
 		EditText t = (EditText) findViewById(R.id.strNameCommander);
 		SeekBar s = (SeekBar) findViewById(R.id.levelBar);
+		GameState.setDifficulty(s.getProgress());
 		gameState = new GameState(main, t.getText().toString());
-		gameState.DeterminePrices(gameState.Mercenary[0].curSystem);
 
 		ed.putString("Name", t.getText().toString());
 
-		GameState.setDifficulty(s.getProgress());
 		ed.putInt("Difficulty", s.getProgress());
 
 		if (s.getProgress() < GameState.NORMAL) {
@@ -67,6 +66,7 @@ public class FragmentStartNewGame extends MyFragment {
 		s = (SeekBar) findViewById(R.id.skillEngineer);
 		gameState.Mercenary[0].engineer = s.getProgress() + 1;
 		ed.putInt("Engineer", s.getProgress());
+		gameState.DeterminePrices(gameState.here());
 		ed.apply();
 		return gameState;
 	}

@@ -92,6 +92,19 @@ public class FragmentEncounter extends MyFragment {
 		btnDutyScanner = (Button) rootView.findViewById(R.id.btnDutyScanner);
 		btnDutyTargeting = (Button) rootView.findViewById(R.id.btnDutyTargeting);
 		btnDutyTransmissions = (Button) rootView.findViewById(R.id.btnDutyTransmissions);
+		View duties = rootView.findViewById(R.id.encounterDutyBar);
+		for (Button b : new Button[]{btnDutyRepair,btnDutyScanner,btnDutyTargeting,btnDutyTransmissions})
+			b.setVisibility(View.GONE);
+		Button crew = new Button(main);
+		crew.setText("Crew");
+		crew.setOnClickListener(view -> {
+			boolean open = btnDutyRepair.getVisibility() != View.VISIBLE;
+			for (Button b : new Button[]{btnDutyRepair,btnDutyScanner,btnDutyTargeting,btnDutyTransmissions})
+				b.setVisibility(open ? View.VISIBLE : View.GONE);
+			crew.setText(open ? "Hide" : "Crew");
+			fitEncounterText();
+		});
+		((ViewGroup)duties).addView(crew,0,new android.widget.LinearLayout.LayoutParams(0,-2,1));
 		pBarEncounter = (ProgressBar) rootView.findViewById(R.id.pBarEncounter);
 		EncounterText = (TextView) rootView.findViewById(R.id.txtEncounterText);
 
@@ -150,21 +163,18 @@ public class FragmentEncounter extends MyFragment {
 			}
 			buf += ".\n\n";
 		}
-		if (gameState.encounterHasFleet()) {
-			buf += String.format("Formation: your side %d ship%s, contact %d ship%s",
-				gameState.EncounterPlayerFleetSize, gameState.EncounterPlayerFleetSize == 1 ? "" : "s",
-				gameState.EncounterOpponentFleetSize, gameState.EncounterOpponentFleetSize == 1 ? "" : "s");
-			if (gameState.EncounterOpponentFleetSize > 1 && gameState.EncounterOpponentFleetFaction >= 0) {
-				buf += " (" + gameState.getGuildName(gameState.EncounterOpponentFleetFaction) + ")";
+		if (gameState.ENCOUNTERPIRATE(gameState.EncounterType) && gameState.voyage.jobs.matches(gameState)
+				&& gameState.voyage.jobs.active!=null)
+			buf = "Wanted · " + gameState.voyage.jobs.active.quarry() + "\n" + buf;
+		if (gameState.encounterHasFleet())
+			buf += "Ships " + gameState.EncounterPlayerFleetSize + " against " + gameState.EncounterOpponentFleetSize + ".\n";
+		if (gameState.LastTravelEventIntro != null && !gameState.LastTravelEventIntro.isEmpty())
+			buf = gameState.LastTravelEventIntro + "\n" + buf;
+		if (Ship.HasGadget(GameState.SENSORANALYZER) || gameState.ScannerLevel >= 3) {
+			for (int w : Opponent.weapon) if (w >= GameState.IONCANNONWEAPON) {
+				buf += "Scanner detects " + de.anderdonau.spacetrader.DataTypes.Weapons.mWeapons[w].name + ".\n";
+				break;
 			}
-			buf += ".\n\n";
-			if (gameState.EncounterPlayerFleetSize > 1) {
-				buf += "Fleet duties are ship-local: escort captains work from their own vessels.\n\n";
-			}
-		}
-		if (gameState.LastTravelEventIntro != null && gameState.LastTravelEventIntro.length() > 0) {
-			buf = compactEncounterIntro(gameState.LastTravelEventIntro) + "\n\n" + buf;
-			gameState.LastTravelEventIntro = "";
 		}
 		buf += EncounterText.getText().toString();
 		EncounterText.setText(buf);
@@ -198,31 +208,15 @@ public class FragmentEncounter extends MyFragment {
 			}
 			imageView.setVisibility(View.GONE);
 		}
+		if (gameState.Opponent.hull>0) main.saveGame();
 		return rootView;
-	}
-
-	private String compactEncounterIntro(String intro) {
-		if (intro == null) {
-			return "";
-		}
-		String cleaned = intro.trim();
-		if (cleaned.length() <= 360) {
-			return cleaned;
-		}
-		String[] parts = cleaned.split("\\n\\n+");
-		if (parts.length > 1) {
-			cleaned = parts[parts.length - 1].trim();
-		}
-		if (cleaned.length() <= 360) {
-			return cleaned;
-		}
-		return cleaned.substring(0, 337).trim() + "...";
 	}
 
 	private void fitEncounterText() {
 		EncounterText.setTextSize(TypedValue.COMPLEX_UNIT_SP, ENCOUNTER_TEXT_MAX_SP);
 		EncounterText.setMaxLines(Integer.MAX_VALUE);
-		EncounterText.setEllipsize(TextUtils.TruncateAt.END);
+		EncounterText.setEllipsize(null);
+		EncounterText.setMovementMethod(new android.text.method.ScrollingMovementMethod());
 		EncounterText.post(new Runnable() {
 			@Override
 			public void run() {
@@ -238,7 +232,7 @@ public class FragmentEncounter extends MyFragment {
 				EncounterText.setTextSize(TypedValue.COMPLEX_UNIT_SP, textSize);
 				int lineHeight = Math.max(1, EncounterText.getLineHeight());
 				int maxLines = Math.max(ENCOUNTER_TEXT_MIN_LINES, height / lineHeight);
-				EncounterText.setMaxLines(maxLines);
+				EncounterText.setMaxLines(Integer.MAX_VALUE);
 			}
 		});
 	}
@@ -368,8 +362,7 @@ public class FragmentEncounter extends MyFragment {
 		if (crewIndex < 0) {
 			return label + ": Off";
 		}
-		int shipNumber = gameState.travelDutyShipNumber(duty);
-		String shipLabel = gameState.playerFleetIsTraveling() && shipNumber > 0 ? " S" + shipNumber : "";
+		String shipLabel = "";
 		if (crewIndex == 0) {
 			return label + shipLabel + ": You";
 		}

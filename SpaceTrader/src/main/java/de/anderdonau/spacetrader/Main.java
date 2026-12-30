@@ -117,7 +117,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 	private MyFragment currentFragment = null;
 	private NavigationDrawerFragment mNavigationDrawerFragment;
 	public  SolarSystem              WarpSystem;
-	private GameState                gameState;
+	GameState                        gameState;
 	private static final String SAVE_DIR_NAME = "SpaceTrader";
 	private static final String SAVE_AUTOSAVE_FILE = "autosave.st2";
 	private static final String SAVE_OLD_FILE = "savegame.txt";
@@ -164,76 +164,8 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 	final        String[]   techLevel        =
 		{"Pre-agricultural", "Agricultural", "Medieval", "Renaissance", "Early Industrial",
 			"Industrial", "Post-industrial", "Hi-tech"};
-	final        String[]   SolarSystemName  =
-		{"Acamar", "Adahn", // The alternate personality for The Nameless One in "Planescape: Torment"
-			"Aldea", "Andevian", "Antedi", "Balosnee", "Baratas", "Brax",
-			// One of the heroes in Master of Magic
-			"Bretel", // This is a Dutch device for keeping your pants up.
-			"Calondia", "Campor", "Capelle", // The city I lived in while programming this game
-			"Carzon", "Castor", // A Greek demi-god
-			"Cestus", "Cheron", "Courteney", // After Courteney Cox...
-			"Daled", "Damast", "Davlos", "Deneb", "Deneva", "Devidia", "Draylon", "Drema", "Endor",
-			"Esmee", // One of the witches in Pratchett's Discworld
-			"Exo", "Ferris",   // Iron
-			"Festen", // A great Scandinavian movie
-			"Fourmi", // An ant, in French
-			"Frolix", // A solar system in one of Philip K. Dick's novels
-			"Gemulon", "Guinifer", // One way of writing the name of king Arthur's wife
-			"Hades", // The underworld
-			"Hamlet", // From Shakespeare
-			"Helena", // Of Troy
-			"Hulst", // A Dutch plant
-			"Iodine", // An element
-			"Iralius", "Janus", // A seldom encountered Dutch boy's name
-			"Japori", "Jarada", "Jason", // A Greek hero
-			"Kaylon", "Khefka", "Kira", // My dog's name
-			"Klaatu", // From a classic SF movie
-			"Klaestron", "Korma", // An Indian sauce
-			"Kravat", // Interesting spelling of the French word for "tie"
-			"Krios", "Laertes", // A king in a Greek tragedy
-			"Largo", "Lave", // The starting system in Elite
-			"Ligon", "Lowry", // The name of the "hero" in Terry Gilliam's "Brazil"
-			"Magrat", // The second of the witches in Pratchett's Discworld
-			"Malcoria", "Melina", "Mentar", // The Psilon home system in Master of Orion
-			"Merik", "Mintaka", "Montor", // A city in Ultima III and Ultima VII part 2
-			"Mordan", "Myrthe", // The name of my daughter (comment: Pieter Sproncks daughter)
-			"Nelvana", "Nix", // An interesting spelling of a word meaning "nothing" in Dutch
-			"Nyle", // An interesting spelling of the great river
-			"Odet", "Og", // The last of the witches in Pratchett's Discworld
-			"Omega", // The end of it all
-			"Omphalos", // Greek for navel
-			"Orias", "Othello", // From Shakespeare
-			"Parade", // This word means the same in Dutch and in English
-			"Penthara", "Picard", // The enigmatic captain from ST:TNG
-			"Pollux", // Brother of Castor
-			"Quator", "Rakhar", "Ran", // A film by Akira Kurosawa
-			"Regulas", "Relva", "Rhymus", "Rochani", "Rubicum",
-			// The river Ceasar crossed to get into Rome
-			"Rutia", "Sarpeidon", "Sefalla", "Seltrice", "Sigma", "Sol", // That's our own solar system
-			"Somari", "Stakoron", "Styris", "Talani", "Tamus", "Tantalos", // A king from a Greek tragedy
-			"Tanuga", "Tarchannen", "Terosa", "Thera", // A seldom encountered Dutch girl's name
-			"Titan", // The largest moon of Jupiter
-			"Torin", // A hero from Master of Magic
-			"Triacus", "Turkana", "Tyrus", "Umberlee",
-			// A god from AD&D, which has a prominent role in Baldur's Gate
-			"Utopia", // The ultimate goal
-			"Vadera", "Vagra", "Vandor", "Ventax", "Xenon", "Xerxes", // A Greek hero
-			"Yew", // A city which is in almost all of the Ultima games
-			"Yojimbo", // A film by Akira Kurosawa
-			"Zalkon", "Zuul" // From the first Ghostbusters movie
-		};
-
-	private final String[] generatedSystemPrefix = new String[]{"Astra", "Nova", "Kepler", "Helio", "Orion", "Vega", "Nyx", "Eos", "Cinder", "Azure", "Rift", "Elder", "Vanta", "Kairo", "Thorne", "Mira"};
-	private final String[] generatedSystemSuffix = new String[]{"Reach", "Drift", "Haven", "Gate", "Crown", "Exile", "Prime", "Bastion", "Hollow", "Spire", "Run", "Deep", "Forge", "Watch", "Fall", "Cross"};
-
 	public String GetSystemName(int nameIndex) {
-		if (nameIndex >= 0 && nameIndex < SolarSystemName.length) {
-			return SolarSystemName[nameIndex];
-		}
-		int idx = Math.abs(nameIndex);
-		String prefix = generatedSystemPrefix[idx % generatedSystemPrefix.length];
-		String suffix = generatedSystemSuffix[(idx / generatedSystemPrefix.length) % generatedSystemSuffix.length];
-		return prefix + " " + suffix + " " + (idx + 1);
+		return Names.of(nameIndex);
 	}
 
 	public String GetSystemName(SolarSystem system) {
@@ -372,8 +304,10 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 
 	@Override
 	public void onPause() {
-		if (gameState.currentState == FRAGMENTS.ENCOUNTER) {
-			EncounterButtonIntCallback(null);
+		if (gameState!=null && gameState.currentState == FRAGMENTS.ENCOUNTER) {
+			gameState.AutoFlee = gameState.AutoAttack = false;
+			if (currentFragment instanceof FragmentEncounter && ((FragmentEncounter) currentFragment).btnInt!=null)
+				EncounterButtonIntCallback(null);
 		}
 		saveGame();
 		super.onPause();
@@ -453,7 +387,8 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 
 	@Override
 	public void onNavigationDrawerItemSelected(int position) {
-		if (gameState == null || gameState.currentState == FRAGMENTS.ENCOUNTER || gameState.currentState == FRAGMENTS.NEW_GAME) {
+		if (gameState == null || gameState.currentState == FRAGMENTS.ENCOUNTER || gameState.currentState == FRAGMENTS.PLUNDER
+				|| gameState.currentState == FRAGMENTS.DUMP || gameState.currentState == FRAGMENTS.NEW_GAME) {
 			return;
 		}
 		switch (position) {
@@ -504,8 +439,10 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 				break;
 			case NavigationDrawerFragment.NAV_MISSIONS:
 			case NavigationDrawerFragment.NAV_LOCAL_CONTRACTS:
-			case NavigationDrawerFragment.NAV_OUTPOSTS_STATIONS:
 				changeFragment(FRAGMENTS.MISSIONS);
+				break;
+			case NavigationDrawerFragment.NAV_OUTPOSTS_STATIONS:
+				changeFragment(FRAGMENTS.FLEET_MANAGEMENT);
 				break;
 			case NavigationDrawerFragment.NAV_DEBUG_MENU:
 				changeFragment(FRAGMENTS.DEBUG_MENU);
@@ -528,7 +465,8 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 	public boolean onPrepareOptionsMenu(Menu menu) {
 		boolean validGame = gameState != null && GameState.isValid;
 		boolean inNewGame = gameState != null && gameState.currentState == FRAGMENTS.NEW_GAME;
-		boolean inEncounter = gameState != null && gameState.currentState == FRAGMENTS.ENCOUNTER;
+		boolean inEncounter = gameState != null && (gameState.currentState == FRAGMENTS.ENCOUNTER ||
+			gameState.currentState == FRAGMENTS.PLUNDER || gameState.currentState == FRAGMENTS.DUMP);
 
 		setMenuItemEnabled(menu, R.id.menuSaveNow, validGame && !inNewGame);
 		setMenuItemEnabled(menu, R.id.menuSaveSlot1, validGame && !inNewGame);
@@ -681,19 +619,19 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 							"Tapping a system on the galactic chart shows information on that system at the bottom of the screen. Tapping on a wormhole will display a line indicating the system to which the wormhole goes, as well as the name of both systems.\nTapping a system twice will cause that system to be tracked. On the Short-Range chart, a line will indicate the direction to the tracked system. Tapping on a tracked system will turn off tracking.\nSystems you have already visited are blue, unvisited systems are green, and wormholes are black.\nThe Find button allows you to enter a system name, on which the chart will then focus; you also have the option to track the system.";
 						break;
 					case LOCAL_SYSTEM:
-						helpText = "The Local System screen is the Space Trader 2.0 layer. Each solar system now has generated planets, stations, ruins, asteroid belts, derelicts, bases, aliens, and guild influence. Scan, explore, mine, trade locally, take guild contracts, or fight pirate activity without leaving the original system-to-system trading game.";
+						helpText = "Scan to find nearby wrecks. Leave a bay free for Ore. Three local actions take a day. Check deadlines before starting a fight.";
 						break;
 					case LOCAL_TRAVEL:
-						helpText = "This is a short in-system travel leg. Explore and Mine/Salvage operations now spend a little time moving through local space before resolving the result.";
+						helpText = "You are approaching the selected site.";
 						break;
 					case FLEET_MANAGEMENT:
-						helpText = "Fleet Management assigns hired crew to travel duties. These duties can support repairs, scanning, targeting, and transmissions during travel and fleet encounters.";
+						helpText = "Buy a second ship or keep your old one at full yard price. Hire a captain to escort you or haul Ore from a depot. A disabled ship needs a rescue or a paid tow by the listed day.";
 						break;
 					case MISSIONS:
-						helpText = "The Mission Board gathers classic quests, current guild contracts, and local holding or station leads in one place.";
+						helpText = "Check the route and terms before you accept. Chart tracks the job and selects the first jump. Return here to make decisions and collect rewards.";
 						break;
 					case DEBUG_MENU:
-						helpText = "Temporary development tools for testing Space Trader 2.0: credits, fuel, hull, contract clearing, and debug travel. Disable it before serious play.";
+						helpText = "Test equipment, time and crew. Enabling these tools marks your score as a cheat.";
 						break;
 					case NEW_GAME:
 						helpText =
@@ -712,7 +650,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 						break;
 					case PERSONNEL_ROSTER:
 						helpText =
-							"On the Personnel Roster screen, there are three areas. The upper two are reserved for mercenaries in your service. If you have hired someone, he or she is visible in one of these areas. To fire someone in your service, just tap the corresponding Fire button.\nThe bottom area is reserved for a mercenary who is for hire in the current system. To hire him or her, just tap the Hire button. Note that if you fire someone, he or she will probably decide to return to his or her home system.";
+							"Choose a named mercenary with room aboard. Tap a duty to cycle the available crew. Hire a captain separately from Fleet and Depot.";
 						break;
 					case PLUNDER:
 						helpText =
@@ -939,17 +877,18 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 	 */
 	public void changeFragment(FRAGMENTS fragment) {
 		hide_keyboard(this);
-		if (fragment == gameState.currentState && currentFragment != null) {
+		if (fragment == gameState.currentState && currentFragment != null && currentFragment.gameState == gameState) {
 			// Sometimes this seems to be unset. Try to workaround it.
 			currentFragment.gameState = gameState;
 			if (currentFragment.update()) {
+				if (GameState.isValid && fragment != FRAGMENTS.NEW_GAME) saveGame();
 				return;
 			}
 		}
 		FragmentManager fragmentManager = getFragmentManager();
 		FragmentTransaction transaction = fragmentManager.beginTransaction();
 
-		if (fragment == FRAGMENTS.NEW_GAME || fragment == FRAGMENTS.ENCOUNTER) {
+		if (fragment == FRAGMENTS.NEW_GAME || fragment == FRAGMENTS.ENCOUNTER || fragment == FRAGMENTS.PLUNDER || fragment == FRAGMENTS.DUMP) {
 			transaction.hide(mNavigationDrawerFragment);
 		} else {
 			transaction.show(mNavigationDrawerFragment);
@@ -1075,6 +1014,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 	@SuppressWarnings("UnusedParameters")
 	public void StartNewGameStartGameCallback(View view) {
 		gameState = ((FragmentStartNewGame) currentFragment).getGameState();
+		WarpSystem = gameState.SolarSystem[gameState.here()];
 		if (gameState.Mercenary[0].pilot + gameState.Mercenary[0].fighter +
 				gameState.Mercenary[0].engineer + gameState.Mercenary[0].trader > 20){
 			return;
@@ -1148,26 +1088,14 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		// I changed this, and the reused the code in the Experiment quest.
 		// I think it makes more sense to display the time remaining in
 		// this fashion. SjG 10 July 2002
-		if (gameState.InvasionStatus >= 1 && gameState.InvasionStatus < 7) {
-			quests += "Inform Gemulon about alien invasion";
-			if (gameState.InvasionStatus == 6) {
-				quests += " by tomorrow";
-			} else {
-				quests += String.format(" within %d days", 6 - gameState.InvasionStatus);
-			}
-			quests += ".\n";
+		if (gameState.InvasionStatus >= 1 && gameState.InvasionStatus <= 7) {
+			quests += "Warn Gemulon by day " + (gameState.Days + 7 - gameState.InvasionStatus) + ".\n";
 		} else if (gameState.SolarSystem[GameState.GEMULONSYSTEM].special == GameState.GETFUELCOMPACTOR) {
 			quests += "Get your fuel compactor at Gemulon.\n";
 		}
 
-		if (gameState.ExperimentStatus >= 1 && gameState.ExperimentStatus < 11) {
-			quests += "Stop Dr. Fehler's experiment at Daled ";
-
-			if (gameState.ExperimentStatus == 10) {
-				quests += "by tomorrow";
-			} else {
-				quests += String.format("within %d days", 11 - gameState.ExperimentStatus);
-			}
+		if (gameState.ExperimentStatus >= 1 && gameState.ExperimentStatus <= 11) {
+			quests += "Stop Dr. Fehler at Daled by day " + (gameState.Days + 11 - gameState.ExperimentStatus);
 			quests += ".\n";
 		}
 
@@ -1887,6 +1815,21 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 	}
 
 	public void ShipCustomizationDirect(final int option) {
+		GameState g = gameState;
+		int[] prices = GameState.REFIT_PRICES;
+		int cargo = g.Ship.TotalCargoBays(), w = g.EffectiveWeaponSlots(), s = g.EffectiveShieldSlots();
+		int tools = g.EffectiveGadgetSlots(), hp = g.Ship.GetHullStrength();
+		String changes = "Cargo " + cargo + " to " + (cargo - (option <= 2 || option == 5 ? 5 : 0))
+			+ "\nWeapons " + w + " to " + (w + (option == 0 || option == 4 ? 1 : option == 3 ? -1 : 0))
+			+ "\nShields " + s + " to " + (s + (option == 1 ? 1 : option == 4 ? -1 : 0))
+			+ "\nGadgets " + tools + " to " + (tools + (option == 2 || option == 3 ? 1 : 0))
+			+ "\nHull " + hp + " to " + (hp + (option == 5 ? 10 : 0));
+		new android.app.AlertDialog.Builder(this).setTitle("Refit for " + prices[option] + " cr.?")
+			.setMessage(changes).setNegativeButton("Cancel", null)
+			.setPositiveButton("Refit", (dialog, which) -> applyRefit(option)).show();
+	}
+
+	private void applyRefit(int option) {
 		String result = gameState.customizeShip(option);
 		Popup popup = new Popup(this, "Ship Customization", result,
 			gameState.shipCustomizationSummary(), "OK", new Popup.buttonCallback() {
@@ -2565,45 +2508,32 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		changeFragment(FRAGMENTS.LOCAL_SYSTEM);
 	}
 
-	public void beginLocalActionTravel(int actionType, int systemIndex, int bodyIndex) {
-		gameState.ensureExpansionState();
-		gameState.PendingLocalActionType = actionType;
-		gameState.PendingLocalActionSystem = systemIndex;
-		gameState.PendingLocalActionBody = bodyIndex;
-		gameState.PendingLocalActionTicks = 2 + gameState.GetRandom(3);
-		if (!gameState.hasPendingLocalAction()) {
-			gameState.clearPendingLocalAction();
-			Toast.makeText(this, "No valid local destination selected.", Toast.LENGTH_SHORT).show();
-			return;
-		}
-		changeFragment(FRAGMENTS.LOCAL_TRAVEL);
+	void huntPirate() {
+		GameState g = gameState;
+		g.voyage.localHunt = g.WarpSystem = g.here();
+		WarpSystem = g.SolarSystem[g.here()];
+		g.Clicks = 0;
+		g.resetEncounterFleet();
+		g.voyage.combat.reset();
+		g.AutoAttack = g.AutoFlee = false;
+		g.GenerateOpponent(GameState.PIRATE);
+		g.EncounterType = GameState.PIRATEATTACK;
+		g.LastTravelEventIntro = "A pirate cuts across your bow.";
+		changeFragment(FRAGMENTS.ENCOUNTER);
 	}
 
-	public String localTravelTickLine() {
-		if (!gameState.hasPendingLocalAction()) {
-			return "Local flight plan cleared.";
+	private void pirateDefeated() {
+		GameState g = gameState;
+		Voyage v = g.voyage;
+		if (v.jobs.matches(g)) v.report(v.jobs.progress(g, GameState.CONTRACT_BOUNTY));
+		if (v.localHunt < 0) return;
+		SolarSystem s = g.SolarSystem[g.here()];
+		s.conflictLevel = Math.max(0,s.conflictLevel-2);
+		if (v.company.depot == g.here()) v.company.raided = false;
+		for (StellarBody b : s.bodies) {
+			if (b.discovered && b.hasPirates) { b.hasPirates = false; break; }
 		}
-		SolarSystem system = gameState.SolarSystem[gameState.PendingLocalActionSystem];
-		StellarBody body = system.bodies[gameState.PendingLocalActionBody];
-		String bodyName = GetSystemName(system) + "-" + body.orbit;
-		if (gameState.PendingLocalActionType == GameState.LOCAL_ACTION_EXPLORE) {
-			String[] lines = new String[]{
-				"Plotting a survey arc around " + bodyName + ".",
-				"Scanning local debris, beacon traffic, and thermal ghosts.",
-				"Adjusting approach vector through " + gameState.getGuildName(system.controllingGuild) + " patrol space.",
-				"Mapping a clean landing corridor.",
-				"Comparing sensor returns against the port rumors."
-			};
-			return lines[gameState.GetRandom(lines.length)];
-		}
-		String[] lines = new String[]{
-			"Spooling work drones for " + bodyName + ".",
-			"Checking hull clearances before the close pass.",
-			"Locking cargo racks and salvage clamps.",
-			"Reading mineral scatter against old station charts.",
-			"Watching for claim beacons and ambush transponders."
-		};
-		return lines[gameState.GetRandom(lines.length)];
+		v.news("Pirate driven off at " + g.getSystemLabel(g.here()) + ".");
 	}
 
 	public void finishLocalActionTravel() {
@@ -2616,87 +2546,20 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		StellarBody body = system.bodies[gameState.PendingLocalActionBody];
 		String title = gameState.PendingLocalActionType == GameState.LOCAL_ACTION_EXPLORE ? "Exploration" : "Mine/Salvage";
 		String result = gameState.PendingLocalActionType == GameState.LOCAL_ACTION_EXPLORE ?
-			resolveLocalExplore(system, body) : resolveLocalMineOrSalvage(system, body);
+			gameState.voyage.explore(gameState,body,false) : gameState.voyage.extract(gameState,body,false);
+		if (!result.isEmpty()) result += spendLocalTime(1);
 		gameState.clearPendingLocalAction();
 		changeFragment(FRAGMENTS.LOCAL_SYSTEM);
 		addPopup(new Popup(this, title, result, "", "OK", cbShowNextPopup));
 		saveGame();
 	}
 
-	private String resolveLocalExplore(SolarSystem system, StellarBody body) {
-		body.discovered = true;
-		body.surveyed = true;
-		int roll = gameState.GetRandom(100);
-		int credits = 50 + system.discoveryValue + body.anomalyLevel * 80 + gameState.Ship.PilotSkill() * 15 + gameState.ScannerLevel * 35 + (gameState.Ship.HasGadget(GameState.SENSORANALYZER) ? 125 : 0);
-		String result = "Explored " + GetSystemName(system) + "-" + body.orbit + ". ";
-		if (body.hasRuins || roll < body.anomalyLevel * (8 + gameState.ScannerLevel + (gameState.Ship.HasGadget(GameState.SENSORANALYZER) ? 3 : 0))) {
-			gameState.AlienRelics += 1;
-			gameState.ExoticMatter += body.anomalyLevel + gameState.ScannerLevel >= 8 ? 1 : 0;
-			gameState.GuildStanding[GameState.GUILD_SCIENTISTS] += 2;
-			gameState.Credits += credits;
-			result += "You found alien ruins and sold first-look rights for " + credits + " credits.";
-		} else if (body.hasDerelict) {
-			int salvage = 1 + gameState.GetRandom(3 + Math.max(1, body.resourceRichness) + gameState.SalvageDroneLevel + (gameState.Ship.HasGadget(GameState.DRONECONTROL) ? 2 : 0));
-			gameState.SalvageParts += salvage;
-			gameState.GuildStanding[GameState.GUILD_EXPLORERS] += 1;
-			result += "You mapped a derelict and recovered " + salvage + " salvage parts.";
-		} else {
-			int data = 1 + body.anomalyLevel / 3 + gameState.ScannerLevel / 2 + (gameState.Ship.HasGadget(GameState.SENSORANALYZER) ? 1 : 0);
-			gameState.SurveyData += data;
-			gameState.Credits += credits / 2;
-			gameState.GuildStanding[GameState.GUILD_EXPLORERS] += 1;
-			result += "Survey data +" + data + " and sold charts for " + (credits / 2) + " credits.";
-		}
-		result += gameState.advanceActiveContractProgress(GameState.CONTRACT_SURVEY, 1);
-		if (body.danger > gameState.Ship.PilotSkill() + gameState.Ship.EngineerSkill() / 2 + gameState.ScannerLevel && !(gameState.DebugEnabled && gameState.DebugGodHull)) {
-			int damage = Math.max(1, 1 + gameState.GetRandom(5 + body.danger * 2) - gameState.ScannerLevel);
-			gameState.Ship.hull = Math.max(1, gameState.Ship.hull - damage);
-			result += " The landing was rough: hull lost " + damage + ".";
-		}
-		return result + spendLocalTime(1);
-	}
-
-	private String resolveLocalMineOrSalvage(SolarSystem system, StellarBody body) {
-		body.discovered = true;
-		if (body.depleted) {
-			return "This location has already been stripped for now.";
-		}
-		String result;
-		if (body.hasDerelict) {
-			int salvage = 2 + gameState.GetRandom(4 + Math.max(1, body.resourceRichness) + gameState.SalvageDroneLevel * 2 + (gameState.Ship.HasGadget(GameState.DRONECONTROL) ? 3 : 0));
-			gameState.SalvageParts += salvage;
-			gameState.Credits += salvage * (80 + gameState.SalvageDroneLevel * 15);
-			gameState.GuildStanding[GameState.GUILD_EXPLORERS] += 1;
-			result = "Recovered " + salvage + " salvage parts from the derelict and sold scrap manifests for " + (salvage * (80 + gameState.SalvageDroneLevel * 15)) + " credits.";
-		} else if (body.resourceRichness > 0 || body.type == StellarBody.ASTEROID_BELT) {
-			int ore = 1 + gameState.GetRandom(2 + body.resourceRichness + gameState.MiningRigLevel * 2 + (gameState.Ship.HasGadget(GameState.DRONECONTROL) ? 2 : 0));
-			int free = gameState.Ship.TotalCargoBays() - gameState.Ship.FilledCargoBays();
-			int loaded = Math.min(free, ore);
-			gameState.Ship.cargo[GameState.ORE] += loaded;
-			gameState.BuyingPrice[GameState.ORE] += loaded * 10;
-			gameState.SalvageParts += Math.max(0, ore - loaded);
-			gameState.GuildStanding[GameState.GUILD_MINERS] += 1;
-			result = "Mined " + ore + " ore-equivalent. Loaded " + loaded + " ore into cargo; extra yield became salvage parts.";
-		} else {
-			result = "There is nothing worth mining here.";
-		}
-		if (gameState.GetRandom(100) < 25 + body.danger * 4 - gameState.MiningRigLevel * 4 && !(gameState.DebugEnabled && gameState.DebugGodHull)) {
-			int damage = Math.max(1, 1 + gameState.GetRandom(8 + body.danger) - gameState.MiningRigLevel);
-			gameState.Ship.hull = Math.max(1, gameState.Ship.hull - damage);
-			result += " Mining hazards damaged hull by " + damage + ".";
-		}
-		body.resourceRichness = Math.max(0, body.resourceRichness - Math.max(1, 3 - gameState.MiningRigLevel / 2));
-		body.depleted = body.resourceRichness <= 0 || body.hasDerelict;
-		return result + spendLocalTime(1);
-	}
-
-	private String spendLocalTime(int ticks) {
+	String spendLocalTime(int ticks) {
 		gameState.LocalActionClock += Math.max(0, ticks);
 		if (gameState.LocalActionClock >= 3) {
 			gameState.LocalActionClock -= 3;
 			IncDays(1);
-			String contract = gameState.checkGuildContractArrival();
-			return " A local operations day passed." + (contract.length() > 0 ? " " + contract : "");
+			return " Day " + gameState.Days + ".";
 		}
 		return "";
 	}
@@ -2914,7 +2777,8 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		ToPlunder = Math.min(ToPlunder,
 			gameState.Ship.TotalCargoBays() - gameState.Ship.FilledCargoBays());
 
-		gameState.Ship.cargo[Index] += ToPlunder;
+		if (ToPlunder<=0) return;
+		Market.load(gameState,Index,ToPlunder,0);
 		gameState.Opponent.cargo[Index] -= ToPlunder;
 
 		if (gameState.EncounterType == GameState.MARIECELESTEENCOUNTER && Index == GameState.NARCOTICS && Amount > 0) {
@@ -3250,7 +3114,8 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 				}
 				int i = 0;
 				while (i < GameState.MAXSOLARSYSTEM) {
-					if (buf.equalsIgnoreCase(GetSystemName(i))) {
+					if (buf.equalsIgnoreCase(gameState.getSystemLabel(i)) || buf.equals(String.valueOf(i))
+							|| buf.equals("#" + i)) {
 						break;
 					}
 					++i;
@@ -3354,7 +3219,8 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 	// FragmentPersonnelRoster
 	@SuppressWarnings("UnusedParameters")
 	public void btnPersonnelRosterHireCallback(View view) {
-		int ForHire = gameState.GetForHire();
+		int ForHire = view.getTag() instanceof Integer ? (Integer)view.getTag() : -1;
+		if (!gameState.canHire(ForHire)) return;
 		int FirstFree = -1;
 		int oldtraderskill;
 		Ship Ship = gameState.Ship;
@@ -3432,6 +3298,18 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 
 	// FragmentEncounter
 	public void DoWarp(boolean viaSingularity) {
+		String warning = viaSingularity ? "" : gameState.voyage.warning(gameState,1);
+		if (warning.isEmpty()) doWarpConfirmed(viaSingularity);
+		else new android.app.AlertDialog.Builder(this).setTitle("Leave port?").setMessage(warning)
+			.setNegativeButton("Stay",null).setPositiveButton("Leave",(dialog,which) -> doWarpConfirmed(false)).show();
+	}
+
+	private void doWarpConfirmed(boolean viaSingularity) {
+		String block = gameState.voyage.company.escortBlock(gameState,viaSingularity);
+		if (!block.isEmpty()) {
+			Toast.makeText(this,block,Toast.LENGTH_LONG).show();
+			return;
+		}
 		int i, Distance;
 		CrewMember COMMANDER = gameState.Mercenary[0];
 		SolarSystem CURSYSTEM = gameState.SolarSystem[COMMANDER.curSystem];
@@ -3509,6 +3387,8 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 			return;
 		}
 
+		gameState.voyage.company.depart(gameState);
+		gameState.voyage.depart(gameState);
 		if (!viaSingularity && !debugWarp) {
 			gameState.Credits -= gameState.WormholeTax(COMMANDER.curSystem, WarpSystem);
 			gameState.Credits -= gameState.MercenaryMoney();
@@ -3637,9 +3517,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 					Amount = Math.max(0, Math.min(gameState.Ship.cargo[i], Amount));
 					Amount = Math.min(Amount, gameState.Opponent.getType().cargoBays);
 					if (Amount > 0) {
-						gameState.BuyingPrice[i] =
-							gameState.BuyingPrice[i] * (gameState.Ship.cargo[i] - Amount) / gameState.Ship.cargo[i];
-						gameState.Ship.cargo[i] -= Amount;
+						Market.unload(gameState,i,Amount);
 						gameState.Opponent.cargo[i] = Amount;
 						gameState.Credits += Amount * gameState.SellPrice[i];
 						Popup popup1;
@@ -3660,9 +3538,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 						Travel();
 						return;
 					}
-					gameState.BuyingPrice[i] =
-						gameState.BuyingPrice[i] * (gameState.Ship.cargo[i] - Amount) / gameState.Ship.cargo[i];
-					gameState.Ship.cargo[i] -= Amount;
+					Market.unload(gameState,i,Amount);
 					gameState.Opponent.cargo[i] = Amount;
 					gameState.Credits += Amount * gameState.SellPrice[i];
 					Popup popup1;
@@ -3743,13 +3619,9 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 					Amount = Math.min(Amount, (gameState.Credits / gameState.BuyPrice[i]));
 					Amount = Math.min(Amount, gameState.Ship.TotalCargoBays() - gameState.Ship.FilledCargoBays());
 					if (Amount > 0) {
-						gameState.Ship.cargo[i] += Amount;
+						Market.load(gameState,i,Amount,Amount*gameState.BuyPrice[i]);
 						gameState.Opponent.cargo[i] -= Amount;
-						gameState.BuyingPrice[i] += (Amount * gameState.BuyPrice[i]);
-						gameState.Credits -= (Amount * gameState.BuyPrice[i]);
-						if (gameState.EncounterType == GameState.TRADERBLACKMARKETSELL) {
-							gameState.PoliceRecordScore += GameState.PLUNDERTRADERSCORE / 2;
-						}
+						gameState.Credits -= Amount*gameState.BuyPrice[i];
 
 						Popup popup1;
 						popup1 = new Popup(popup.context, "Trade Completed", String.format(
@@ -3768,13 +3640,9 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 					Amount = Math.min(Amount, (gameState.Credits / gameState.BuyPrice[i]));
 					Amount = Math.min(Amount, gameState.Ship.TotalCargoBays() - gameState.Ship.FilledCargoBays());
 					if (Amount > 0) {
-						gameState.Ship.cargo[i] += Amount;
+						Market.load(gameState,i,Amount,Amount*gameState.BuyPrice[i]);
 						gameState.Opponent.cargo[i] -= Amount;
-						gameState.BuyingPrice[i] += (Amount * gameState.BuyPrice[i]);
-						gameState.Credits -= (Amount * gameState.BuyPrice[i]);
-						if (gameState.EncounterType == GameState.TRADERBLACKMARKETSELL) {
-							gameState.PoliceRecordScore += GameState.PLUNDERTRADERSCORE / 2;
-						}
+						gameState.Credits -= Amount*gameState.BuyPrice[i];
 
 						Popup popup1;
 						popup1 = new Popup(popup.context, "Trade Completed", String.format(
@@ -3822,8 +3690,8 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 			if (gameState.PoliceRecordScore > GameState.DUBIOUSSCORE) {
 				gameState.PoliceRecordScore = GameState.DUBIOUSSCORE;
 			}
-			gameState.Ship.cargo[GameState.NARCOTICS] = 0;
-			gameState.Ship.cargo[GameState.FIREARMS] = 0;
+			Market.unload(gameState,GameState.NARCOTICS,gameState.Ship.cargo[GameState.NARCOTICS]);
+			Market.unload(gameState,GameState.FIREARMS,gameState.Ship.cargo[GameState.FIREARMS]);
 
 			popup = new Popup(this, "Contraband Removed",
 				"The Customs Police confiscated all of your illegal cargo, but since you were cooperative, you avoided stronger fines or penalties.",
@@ -3873,12 +3741,17 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 			final int reputation = Math.max(0, gameState.Opponent.cargo[1]);
 			gameState.Opponent.cargo[0] = 0;
 			gameState.Opponent.cargo[1] = 0;
+			if (credits + reputation > 0) {
+				gameState.voyage.rescueClue = true;
+				gameState.voyage.wreck = gameState.WarpSystem;
+				gameState.voyage.news("Survivors mark a wreck near " + GetSystemName(WarpSystem) + ". Check Local System.");
+			}
 			gameState.Credits += credits;
 			gameState.ReputationScore += reputation;
 			Popup popup = new Popup(this, "Rescue Completed",
 				"You dock with the escape pod and hand the survivors off to traffic control. They transfer " + credits + " credits" +
 					(reputation > 0 ? ", and your reputation improves." : "."),
-				"Space Corps records the rescue beacon as answered.",
+				"The survivors marked the wreck in Local System.",
 				"OK", new Popup.buttonCallback() {
 				@Override
 				public void execute(Popup popup, View view) {
@@ -3937,7 +3810,13 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		if (gameState.ENCOUNTERTRADER(gameState.EncounterType)) {
 			gameState.PoliceRecordScore += GameState.PLUNDERTRADERSCORE;
 		} else {
-			gameState.PoliceRecordScore += GameState.PLUNDERPIRATESCORE;
+			if (gameState.ENCOUNTERPIRATE(gameState.EncounterType)) {
+				if (gameState.voyage.jobs.matches(gameState)) {
+					gameState.Credits += 150;
+					gameState.voyage.report("The Compact pays 150 cr. for a living prisoner.");
+				} else gameState.PoliceRecordScore += GameState.PLUNDERPIRATESCORE;
+				pirateDefeated();
+			}
 		}
 		changeFragment(FRAGMENTS.PLUNDER);
 		// Travel(); // is called from Done button in PlunderForm
@@ -4001,7 +3880,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 				int bounty = GetBounty(Opponent);
 				gameState.Credits += bounty;
 				gameState.PoliceRecordScore += GameState.KILLPIRATESCORE;
-				gameState.BountyVouchers += 1;
+				pirateDefeated();
 				Scoop();
 			}
 			++gameState.PirateKills;
@@ -4775,7 +4654,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 				"Yes", "No", new Popup.buttonCallback() {
 				@Override
 				public void execute(Popup popup, View view) {
-					if ((gameState.Ship.cargo[GameState.FIREARMS] > 0) || (gameState.Ship.cargo[GameState.NARCOTICS] > 0)) {
+					if (gameState.voyage.detected(gameState)) {
 						int Fine;
 						// If you carry illegal goods, they are impounded and you are fined
 						gameState.Ship.cargo[GameState.FIREARMS] = 0;
@@ -4838,7 +4717,8 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 				"", "OK", cbShowNextPopup);
 			popupQueue.push(popup);
 			showNextPopup();
-			gameState.PoliceRecordScore -= GameState.TRAFFICKING;
+			if (gameState.Ship.cargo[GameState.FIREARMS]+gameState.Ship.cargo[GameState.NARCOTICS]==0)
+				gameState.PoliceRecordScore -= GameState.TRAFFICKING;
 			Travel();
 		}
 	}
@@ -4883,7 +4763,10 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 	}
 
 	public void IncDays(int Amount) {
-		gameState.Days += Amount;
+		for (int day=0; day<Amount; day++) {
+			gameState.Days++;
+			gameState.voyage.tick(gameState);
+		}
 		if (gameState.InvasionStatus > 0 && gameState.InvasionStatus < 8) {
 			gameState.InvasionStatus += Amount;
 			if (gameState.InvasionStatus >= 8) {
@@ -4981,8 +4864,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 			title = "Fresh Derelict";
 			weaveTravelEventIntoSystem(WarpSystem, "derelict", roll, 1, GameState.GUILD_EXPLORERS, 1);
 			prepareDerelictEncounter(scale, tone, roll, targetName);
-			changeFragment(FRAGMENTS.ENCOUNTER);
-			return 2;
+			return showNarrativeEncounter();
 		} else if (roll <= 320) {
 			title = "Nervous Free Trader";
 			gameState.GenerateOpponent(GameState.TRADER);
@@ -4994,9 +4876,8 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 			if (isTradeItemIndex(item)) {
 				gameState.Opponent.cargo[item] = Math.min(gameState.Opponent.getType().cargoBays, 2 + scale);
 				gameState.EncounterType = GameState.TRADERSELL;
-				setTravelEncounterIntro("A private channel opens before you reach " + targetName + ". A free trader is running cold, transponder dimmed, trying to sell " + Tradeitems.mTradeitems[item].name + " before patrols or pirates notice the exchange.");
-				changeFragment(FRAGMENTS.ENCOUNTER);
-				return 2;
+				setTravelEncounterIntro("Private offer for " + Tradeitems.mTradeitems[item].name + ".");
+				return showNarrativeEncounter();
 			}
 			text = "A private channel opens before you reach " + targetName + ". A free trader is running cold and transponder-dimmed, but their cargo manifest will not clear local prices.";
 			effect = "The trader breaks contact before a deal can be made.";
@@ -5006,30 +4887,27 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 			if (tone < 5) {
 				gameState.GenerateOpponent(GameState.PIRATE);
 				gameState.EncounterType = GameState.PIRATEATTACK;
-				setTravelEncounterIntro("The route into " + targetName + " opens onto a knife fight between two pirate crews. One damaged raider breaks formation, vents atmosphere, and decides your ship is the easiest way out.");
+				setTravelEncounterIntro("A wounded pirate breaks away from a dogfight.");
 			} else {
 				gameState.GenerateOpponent(GameState.TRADER);
 				gameState.EncounterType = GameState.TRADERFLEE;
-				setTravelEncounterIntro("A trader bursts through the edge of a gang fight near " + targetName + ". Their hull is scarred, their comms are panicked, and they are trying to run before either gang finishes the job.");
+				setTravelEncounterIntro("A freighter flees a gang fight.");
 			}
-			changeFragment(FRAGMENTS.ENCOUNTER);
-			return 2;
+			return showNarrativeEncounter();
 		} else if (roll <= 480) {
 			title = "False Distress Beacon";
 			gameState.GenerateOpponent(GameState.PIRATE);
 			gameState.EncounterType = tone >= 8 && gameState.ReputationScore > GameState.AVERAGESCORE ? GameState.PIRATEFLEE : GameState.PIRATEATTACK;
 			weaveTravelEventIntoSystem(WarpSystem, "ambush", roll, 2, GameState.GUILD_PIRATES, 1);
-			setTravelEncounterIntro("A distress beacon repeats just off the lane to " + targetName + ". When you answer, the voice cuts out and targeting radar blooms across the cockpit.");
-			changeFragment(FRAGMENTS.ENCOUNTER);
-			return 2;
+			setTravelEncounterIntro("The distress call was a trap.");
+			return showNarrativeEncounter();
 		} else if (roll <= 560) {
 			title = "Customs Net";
 			gameState.GenerateOpponent(GameState.POLICE);
 			gameState.EncounterType = tone >= 6 || gameState.Ship.cargo[GameState.FIREARMS] > 0 || gameState.Ship.cargo[GameState.NARCOTICS] > 0 ? GameState.POLICEINSPECTION : GameState.POLICEIGNORE;
 			weaveTravelEventIntoSystem(WarpSystem, "customs", roll, -1, GameState.GUILD_TRADERS, 1);
-			setTravelEncounterIntro("A customs net unfolds from silent running outside " + targetName + ". Inspection drones drift between the buoys while a patrol ship asks for your cargo declaration.");
-			changeFragment(FRAGMENTS.ENCOUNTER);
-			return 2;
+			setTravelEncounterIntro("Customs patrol off " + targetName + ".");
+			return showNarrativeEncounter();
 		} else if (roll <= 640) {
 			title = species + " Convoy";
 			amount = 1 + scale;
@@ -5045,32 +4923,28 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 			weaveTravelEventIntoSystem(WarpSystem, "convoy", roll, -1, guildIndex, 1);
 			gameState.GenerateOpponent(GameState.TRADER);
 			gameState.EncounterType = GameState.TRADERIGNORE;
-			setTravelEncounterIntro(text + "\n" + travelEventAscii(title, roll) + "\nOutcome: " + effect);
-			changeFragment(FRAGMENTS.ENCOUNTER);
-			return 2;
+			setTravelEncounterIntro(effect);
+			return showNarrativeEncounter();
 		} else if (roll <= 720) {
 			title = "Distress Call";
 			if (tone < 3) {
 				gameState.GenerateOpponent(GameState.PIRATE);
 				gameState.EncounterType = GameState.PIRATEATTACK;
 				weaveTravelEventIntoSystem(WarpSystem, "trap", roll, 2, GameState.GUILD_PIRATES, 1);
-				setTravelEncounterIntro("The distress call sounds real until your rescue channel becomes a targeting lock. Somebody near " + targetName + " has been using mercy as bait.");
-				changeFragment(FRAGMENTS.ENCOUNTER);
-				return 2;
+				setTravelEncounterIntro("False distress beacon. A pirate has you in its sights.");
+				return showNarrativeEncounter();
 			}
 			credits = 50 + scale * 75;
 			weaveTravelEventIntoSystem(WarpSystem, "rescue", roll, -1, GameState.GUILD_EXPLORERS, 1);
 			prepareRescuePodEncounter(credits, roll, targetName);
-			changeFragment(FRAGMENTS.ENCOUNTER);
-			return 2;
+			return showNarrativeEncounter();
 		} else if (roll <= 800) {
 			title = "Black-Market Whisper";
 			item = tone >= 5 ? GameState.NARCOTICS : GameState.FIREARMS;
 			text = "A tight-beam whisper follows you between jump buoys. The seller never shows a face, only a price, a timer, and a set of coordinates where sealed heat-sink crates are drifting.";
 			weaveTravelEventIntoSystem(WarpSystem, "black market", roll, 1, GameState.GUILD_PIRATES, 1);
 			if (prepareBlackMarketOffer(item, scale, text, roll)) {
-				changeFragment(FRAGMENTS.ENCOUNTER);
-				return 2;
+				return showNarrativeEncounter();
 			}
 			effect = "Your cargo hold is full or the local market cannot price the cargo, so you decline the deal.";
 		} else if (roll <= 880) {
@@ -5089,14 +4963,12 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 			if (tone < 5) {
 				gameState.GenerateOpponent(GameState.PIRATE);
 				gameState.EncounterType = GameState.PIRATEATTACK;
-				setTravelEncounterIntro("You cross the edge of a fresh battlefield. A wounded raider limps out of the debris cloud and chooses your ship over the fleet that already hurt them.");
-				changeFragment(FRAGMENTS.ENCOUNTER);
-				return 2;
+				setTravelEncounterIntro("A damaged raider emerges from the debris.");
+				return showNarrativeEncounter();
 			}
 			amount = 2 + scale + gameState.SalvageDroneLevel;
 			prepareBattlefieldSalvageEncounter(amount, 1, roll, targetName);
-			changeFragment(FRAGMENTS.ENCOUNTER);
-			return 2;
+			return showNarrativeEncounter();
 		} else {
 			title = "Ancient Ark";
 			if (tone == 9) {
@@ -5110,8 +4982,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 				credits = 500 + scale * 100;
 				weaveTravelEventIntoSystem(WarpSystem, "ark", roll, 0, GameState.GUILD_SCIENTISTS, 2);
 				prepareArkEncounter(credits, 1, roll, targetName);
-				changeFragment(FRAGMENTS.ENCOUNTER);
-				return 2;
+				return showNarrativeEncounter();
 			}
 		}
 
@@ -5120,46 +4991,32 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 	}
 
 
+	private int showNarrativeEncounter() {
+		int t = gameState.EncounterType;
+		if ((gameState.AlwaysIgnorePolice && t == GameState.POLICEIGNORE)
+				|| (gameState.AlwaysIgnorePirates && t == GameState.PIRATEIGNORE)
+				|| (gameState.AlwaysIgnoreTraders && t == GameState.TRADERIGNORE)
+				|| (gameState.AlwaysIgnoreTradeInOrbit && (t == GameState.TRADERSELL || t == GameState.TRADERBLACKMARKETSELL))) {
+			gameState.LastTravelEventIntro = "";
+			return 0;
+		}
+		changeFragment(FRAGMENTS.ENCOUNTER);
+		return 2;
+	}
+
 	private void setTravelEncounterIntro(String intro) {
-		if (intro == null || intro.length() == 0) {
-			return;
-		}
-		if (gameState.LastTravelEventIntro == null || gameState.LastTravelEventIntro.length() == 0) {
-			gameState.LastTravelEventIntro = intro;
-		} else {
-			gameState.LastTravelEventIntro += "\n\n" + intro;
-		}
+		gameState.LastTravelEventIntro = intro;
 	}
 
 	private String consumeTravelReport() {
-		String report = gameState.LastTravelEventIntro == null ? "" : gameState.LastTravelEventIntro;
-		gameState.LastTravelEventIntro = "";
+		String report = gameState.voyage.flightLog;
+		gameState.voyage.flightLog = "";
 		return report;
 	}
 
 	private void recordTravelReport(String title, String text, String effect, int roll, SolarSystem system) {
-		String report = title + "\n" + travelEventAscii(title, roll) + "\n" + text + "\n" +
-			buildTravelNarrativeDetail(roll, system) + "\nOutcome: " + effect;
-		setTravelEncounterIntro(report);
-	}
-
-	private String travelEventAscii(String title, int roll) {
-		if (title.indexOf("Derelict") >= 0 || title.indexOf("Battle") >= 0) {
-			return "   /==\\\n--< XX >--\n   \\==/";
-		}
-		if (title.indexOf("Hazard") >= 0 || title.indexOf("Weather") >= 0 || title.indexOf("Jump") >= 0) {
-			return "    *\n --! !--\n    *";
-		}
-		if (title.indexOf("Ark") >= 0 || title.indexOf("Convoy") >= 0) {
-			return "  /====\\\n <| [] |>\n  \\====/";
-		}
-		if (title.indexOf("Market") >= 0 || title.indexOf("Trader") >= 0) {
-			return " .--[cr]--.\n<  cargo  >\n '--[__]--'";
-		}
-		if (title.indexOf("Distress") >= 0) {
-			return "  .-SOS-.\n <  o o  >\n  '-___-'";
-		}
-		return "  *   .\n---[ ]---\n  .   *";
+		gameState.voyage.flightLog = title + " near " + GetSystemName(system) + ". " + effect;
+		gameState.voyage.news(text + " " + effect);
 	}
 
 	private boolean tradeItemFitsCommanderRecord(int item) {
@@ -5228,8 +5085,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 			return false;
 		}
 		gameState.EncounterType = GameState.TRADERBLACKMARKETSELL;
-		setTravelEncounterIntro(intro + "\n" + travelEventAscii("Black-Market Whisper", roll) +
-			"\nThe crates scan as " + Tradeitems.mTradeitems[item].name + ".");
+		setTravelEncounterIntro("Unlicensed trader selling " + Tradeitems.mTradeitems[item].name + ".");
 		return true;
 	}
 
@@ -5242,8 +5098,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		gameState.Opponent.cargo[0] = credits;
 		gameState.Opponent.cargo[1] = 1;
 		gameState.EncounterType = GameState.RESCUEPODENCOUNTER;
-		setTravelEncounterIntro("An escape pod drifts almost silent in the shipping lane to " + targetName + ".\n" +
-			travelEventAscii("Distress Call", roll) + "\nIts beacon is weak, but alive.");
+		setTravelEncounterIntro("Lifeboat off " + targetName + ". Survivors have wreck coordinates.");
 	}
 
 	private void prepareBattlefieldSalvageEncounter(int salvage, int vouchers, int roll, String targetName) {
@@ -5254,8 +5109,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		gameState.Opponent.cargo[0] = salvage;
 		gameState.Opponent.cargo[1] = vouchers;
 		gameState.EncounterType = GameState.BATTLEFIELDSALVAGEENCOUNTER;
-		setTravelEncounterIntro("Two armed groups have already left the field near " + targetName + ", but their argument is still glowing in the dark.\n" +
-			travelEventAscii("Aftermath of a Battle", roll) + "\nDebris pings the hull while your drones wait for a salvage window.");
+		setTravelEncounterIntro("Abandoned battlefield off " + targetName + ". Recover salvage?");
 	}
 
 	private void prepareArkEncounter(int credits, int relics, int roll, String targetName) {
@@ -5266,8 +5120,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		gameState.Opponent.cargo[0] = credits;
 		gameState.Opponent.cargo[1] = relics;
 		gameState.EncounterType = GameState.ARKENCOUNTER;
-		setTravelEncounterIntro("A silent ark drifts between lanes near " + targetName + ", older than the beacon network and stripped by generations of careful thieves.\n" +
-			travelEventAscii("Ancient Ark", roll) + "\nOne vault still answers when your scanner knocks.");
+		setTravelEncounterIntro("One vault on the ancient ark is still sealed.");
 	}
 
 	private void prepareDerelictEncounter(int scale, int tone, int roll, String targetName) {
@@ -5290,8 +5143,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		gameState.Opponent.hull = Math.max(1, Math.min(maxHull - 1, (maxHull * hullPercent) / 100));
 		stripOpponentShields();
 		gameState.EncounterType = GameState.DERELICTENCOUNTER;
-		setTravelEncounterIntro("A dead " + ShipTypes.ShipTypes[gameState.Opponent.type].name + " tumbles out of the dark on the approach to " + targetName + ".\n" +
-			travelEventAscii("Fresh Derelict", roll) + "\nIts escape pods are gone, the reactor is cooling, and hull integrity reads " + hullPercent + "%.");
+		setTravelEncounterIntro("Abandoned " + gameState.Opponent.getType().name + ". Hull " + hullPercent + "%.");
 	}
 
 	private String buildTravelNarrativeDetail(int roll, SolarSystem system) {
@@ -5347,16 +5199,27 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		int room = Math.max(0, gameState.Ship.TotalCargoBays() - gameState.Ship.FilledCargoBays());
 		int loaded = Math.min(room, amount);
 		if (loaded > 0) {
-			gameState.Ship.cargo[item] += loaded;
+			Market.load(gameState,item,loaded,0);
 		}
 		return loaded;
 	}
 
 	public void Travel() {
+		gameState.LastTravelEventIntro = "";
+		gameState.voyage.combat.reset();
+		gameState.voyage.inspection = -1;
+		if (gameState.voyage.localHunt >= 0) {
+			gameState.voyage.localHunt = -1;
+			gameState.Clicks = 0;
+			gameState.resetEncounterFleet();
+			gameState.AutoAttack = gameState.AutoFlee = false;
+			changeFragment(FRAGMENTS.LOCAL_SYSTEM);
+			return;
+		}
 		int EncounterTest, StartClicks, i, j, Repairs, rareEncounter, previousTribbles, FirstEmptySlot;
 		boolean Pirate, Trader, Police, Mantis, TryAutoRepair, FoodOnBoard;
 		boolean HaveMilitaryLaser, HaveReflectiveShield;
-		int narrativeEventsThisTrip, maxNarrativeEventsThisTrip, narrativeResult;
+		int narrativeResult;
 		Ship Ship = gameState.Ship;
 		CrewMember COMMANDER = gameState.Mercenary[0];
 		Popup popup;
@@ -5386,8 +5249,6 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		gameState.PossibleToGoThroughRip = false;
 
 		StartClicks = gameState.Clicks;
-		narrativeEventsThisTrip = 0;
-		maxNarrativeEventsThisTrip = Math.max(1, Math.min(gameState.DebugEnabled ? 6 : 4, Math.max(1, StartClicks / 6)));
 		--gameState.Clicks;
 
 		while (gameState.Clicks > 0) {
@@ -5474,11 +5335,10 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 			}
 
 			narrativeResult = 0;
-			if (narrativeEventsThisTrip < maxNarrativeEventsThisTrip) {
+			if (gameState.voyage.rollAt(gameState.Clicks)) {
 				narrativeResult = MaybeTriggerNarrativeTravelEvent(StartClicks);
 			}
 			if (narrativeResult > 0) {
-				narrativeEventsThisTrip++;
 				if (narrativeResult == 2) {
 					return;
 				}
@@ -5933,10 +5793,8 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 			Ship.tribbles = 1 + gameState.GetRandom(3);
 			j = 1 + gameState.GetRandom(3);
 			i = Math.min(j, Ship.cargo[GameState.NARCOTICS]);
-			gameState.BuyingPrice[GameState.NARCOTICS] =
-				(gameState.BuyingPrice[GameState.NARCOTICS] * (Ship.cargo[GameState.NARCOTICS] - i)) / Ship.cargo[GameState.NARCOTICS];
-			Ship.cargo[GameState.NARCOTICS] -= i;
-			Ship.cargo[GameState.FURS] += i;
+			Market.unload(gameState,GameState.NARCOTICS,i);
+			Market.load(gameState,GameState.FURS,i,0);
 			popup = new Popup(this, "Tribbles ate Narcotics",
 				"Tribbles ate your narcotics, and it killed most of them. At least the furs remained.", "",
 				"OK", cbShowNextPopup);
@@ -5945,9 +5803,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		} else if (Ship.tribbles > 0 && Ship.cargo[GameState.FOOD] > 0) {
 			Ship.tribbles += 100 + gameState.GetRandom(Ship.cargo[GameState.FOOD] * 100);
 			i = gameState.GetRandom(Ship.cargo[GameState.FOOD]);
-			gameState.BuyingPrice[GameState.FOOD] =
-				(gameState.BuyingPrice[GameState.FOOD] * i) / Ship.cargo[GameState.FOOD];
-			Ship.cargo[GameState.FOOD] = i;
+			Market.unload(gameState,GameState.FOOD,Ship.cargo[GameState.FOOD]-i);
 			popup = new Popup(this, "Tribbles Ate Food",
 				"You find that, instead of food, some of your cargo bays contain only tribbles!",
 				"Alas, tribbles are hungry and fast-multiplying animals. You shouldn't expect to be able to hold them out of your cargo bays. You should find a way to get rid of them.",
@@ -6092,8 +5948,8 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		if (gameState.Ship.cargo[GameState.NARCOTICS] > 0 || gameState.Ship.cargo[GameState.FIREARMS] > 0) {
 			buf +=
 				"\n\nIllegal Goods Impounded\n\nThe police also impound all of the illegal goods you have on board.";
-			gameState.Ship.cargo[GameState.NARCOTICS] = 0;
-			gameState.Ship.cargo[GameState.FIREARMS] = 0;
+			Market.unload(gameState,GameState.NARCOTICS,gameState.Ship.cargo[GameState.NARCOTICS]);
+			Market.unload(gameState,GameState.FIREARMS,gameState.Ship.cargo[GameState.FIREARMS]);
 		}
 
 		if (gameState.Insurance) {
@@ -6191,6 +6047,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		int i;
 
 		for (i = 0; i < GameState.MAXSOLARSYSTEM; ++i) {
+			if (i == gameState.voyage.jobs.pump) continue;
 			if (gameState.SolarSystem[i].status > 0) {
 				if (gameState.GetRandom(100) < 15) {
 					gameState.SolarSystem[i].status = GameState.UNEVENTFUL;
@@ -6247,6 +6104,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		OpponentHull = Opponent.hull;
 		ShipHull = Ship.hull;
 
+		gameState.voyage.combat.beginRound();
 		// Fire shots
 		if (gameState.EncounterType == GameState.PIRATEATTACK || gameState.EncounterType == GameState.POLICEATTACK ||
 			gameState.EncounterType == GameState.TRADERATTACK || gameState.EncounterType == GameState.SPACEMONSTERATTACK ||
@@ -6333,6 +6191,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 				gameState.replaceNewsEvent(gameState.latestNewsEvent(), gameState.latestNewsEvent() + 10);
 			} else if (gameState.ENCOUNTERPIRATE(gameState.EncounterType)) {
 				if (Opponent.type != GameState.MANTISTYPE) {
+					pirateDefeated();
 					gameState.Credits += GetBounty(Opponent);
 					gameState.PoliceRecordScore += GameState.KILLPIRATESCORE;
 					Scoop();
@@ -6542,7 +6401,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		((FragmentEncounter) currentFragment).EncounterDisplayNextAction(false);
 
 		//noinspection ConstantConditions
-		buf = ((FragmentEncounter) currentFragment).EncounterText.getText().toString() + "\n" + buf;
+		buf = ((FragmentEncounter) currentFragment).EncounterText.getText().toString() + gameState.voyage.combat.effect + "\n" + buf;
 		((FragmentEncounter) currentFragment).EncounterText.setText(buf);
 
 		if (gameState.Continuous && (gameState.AutoAttack || gameState.AutoFlee)) {
@@ -6575,29 +6434,15 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 
 		// Fighterskill attacker is pitted against pilotskill defender; if defender
 		// is fleeing the attacker has a free shot, but the chance to hit is smaller
-		if (gameState.GetRandom(Attacker.FighterSkill() + Defender.getType().size) < (Flees ? 2 :
+		int tactics = CommanderUnderAttack ? 0 : Math.max(0,gameState.CombatTacticsLevel-1)/2;
+		if (gameState.GetRandom(Attacker.FighterSkill() + Defender.getType().size + tactics) < (Flees ? 2 :
 			1) * gameState.GetRandom(5 + (Defender.PilotSkill() >> 1)))
 		// Misses
 		{
 			return false;
 		}
 
-		if (Attacker.TotalWeapons(-1, -1) <= 0) {
-			Damage = 0;
-		} else if (Defender.type == GameState.SCARABTYPE) {
-			if (Attacker.TotalWeapons(GameState.PULSELASERWEAPON,
-				GameState.PULSELASERWEAPON) <= 0 && Attacker.TotalWeapons(GameState.MORGANLASERWEAPON,
-				GameState.MORGANLASERWEAPON) <= 0) {
-				Damage = 0;
-			} else {
-				Damage = gameState.GetRandom(((Attacker.TotalWeapons(GameState.PULSELASERWEAPON,
-					GameState.PULSELASERWEAPON) + Attacker.TotalWeapons(GameState.MORGANLASERWEAPON,
-					GameState.MORGANLASERWEAPON)) * (100 + 2 * Attacker.EngineerSkill()) / 100));
-			}
-		} else {
-			Damage = gameState.GetRandom((Attacker.TotalWeapons(-1, -1) * (100 + 2 * Attacker
-				.EngineerSkill()) / 100));
-		}
+		Damage = gameState.voyage.combat.roll(gameState, Attacker, Defender, CommanderUnderAttack);
 
 		if (Damage <= 0L) {
 			return false;
@@ -6626,6 +6471,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 			Defender.shieldStrength[i] = 0;
 		}
 
+		Damage += gameState.voyage.combat.pierce;
 		prevDamage = Damage;
 
 		// If there still is damage after the shields have been depleted,
@@ -6863,7 +6709,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 				}
 
 				if (gameState.Ship.FilledCargoBays() < gameState.Ship.TotalCargoBays()) {
-					++gameState.Ship.cargo[item];
+					Market.load(gameState,item,1,0);
 				}
 			}
 		}, cbShowNextPopup);
@@ -6881,9 +6727,8 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		gameState.DeterminePrices(gameState.WarpSystem);
 		gameState.AlreadyPaidForNewspaper = false;
 
-		if (gameState.SaveOnArrival) {
-			saveGame();
-		}
+		gameState.voyage.localHunt = -1;
+		gameState.voyage.arrive(gameState);
 
 		/*
 		SharedPreferences settings = getSharedPreferences("spacetrader", MODE_PRIVATE);
@@ -6940,14 +6785,15 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		int ToBuy;
 		SolarSystem CURSYSTEM = gameState.SolarSystem[gameState.Mercenary[0].curSystem];
 
+		if (gameState.BuyPrice[Index] <= 0) return;
 		ToBuy = Math.min(Amount, CURSYSTEM.qty[Index]);
 		ToBuy = Math.min(ToBuy,
 			gameState.Ship.TotalCargoBays() - gameState.Ship.FilledCargoBays() - gameState.LeaveEmpty);
 		ToBuy = Math.min(ToBuy, gameState.ToSpend() / gameState.BuyPrice[Index]);
 
-		gameState.Ship.cargo[Index] += ToBuy;
+		if (ToBuy <= 0) return;
+		Market.load(gameState, Index, ToBuy, ToBuy * gameState.BuyPrice[Index]);
 		gameState.Credits -= ToBuy * gameState.BuyPrice[Index];
-		gameState.BuyingPrice[Index] += ToBuy * gameState.BuyPrice[Index];
 		CURSYSTEM.qty[Index] -= ToBuy;
 	}
 
@@ -6993,7 +6839,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 					"Yes", "No", new Popup.buttonCallback() {
 					@Override
 					public void execute(Popup popup, View view) {
-						gameState.Ship.cargo[Index] -= ToJettison;
+						Market.unload(gameState,Index,ToJettison);
 						if (gameState.GetRandom(10) < GameState.getDifficulty() + 1) {
 							if (gameState.PoliceRecordScore > GameState.DUBIOUSSCORE) {
 								gameState.PoliceRecordScore = GameState.DUBIOUSSCORE;
@@ -7001,18 +6847,8 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 								--gameState.PoliceRecordScore;
 							}
 							gameState.addNewsEvent(GameState.CAUGHTLITTERING);
-
-							gameState.Ship.cargo[Index] -= ToJettison;
-							if (gameState.GetRandom(10) < GameState.getDifficulty() + 1) {
-								if (gameState.PoliceRecordScore > GameState.DUBIOUSSCORE) {
-									gameState.PoliceRecordScore = GameState.DUBIOUSSCORE;
-								} else {
-									--gameState.PoliceRecordScore;
-								}
-								gameState.addNewsEvent(GameState.CAUGHTLITTERING);
-							}
-							changeFragment(gameState.currentState);
 						}
+						changeFragment(gameState.currentState);
 					}
 				}, cbShowNextPopup
 				);
@@ -7023,12 +6859,11 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		}
 
 		if (Operation == GameState.DUMPCARGO) {
-			ToSell = Math.min(ToSell, gameState.ToSpend() / 5 * (GameState.getDifficulty() + 1));
+			ToSell = Math.min(ToSell, gameState.ToSpend() / (5 * (GameState.getDifficulty() + 1)));
 		}
 
-		gameState.BuyingPrice[Index] =
-			(gameState.BuyingPrice[Index] * (Ship.cargo[Index] - ToSell)) / Ship.cargo[Index];
-		Ship.cargo[Index] -= ToSell;
+		if (ToSell <= 0) return;
+		Market.unload(gameState, Index, ToSell);
 		if (Operation == GameState.SELLCARGO) {
 			gameState.Credits += ToSell * gameState.SellPrice[Index];
 		}
@@ -7151,8 +6986,12 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 	}
 
 	private FRAGMENTS getSafeLoadedFragment() {
-		if (gameState == null || gameState.currentState == null || gameState.currentState == FRAGMENTS.NEW_GAME || gameState.currentState == FRAGMENTS.ENCOUNTER) {
+		if (gameState == null || gameState.currentState == null || gameState.currentState == FRAGMENTS.NEW_GAME) {
 			return FRAGMENTS.SYSTEM_INFORMATION;
+		}
+		if (gameState.currentState == FRAGMENTS.ENCOUNTER && gameState.Opponent.hull <= 0) {
+			getWindow().getDecorView().post(this::Travel);
+			return FRAGMENTS.ENCOUNTER;
 		}
 		if (gameState.currentState == FRAGMENTS.LOCAL_TRAVEL && !gameState.hasPendingLocalAction()) {
 			return FRAGMENTS.SYSTEM_INFORMATION;
@@ -7255,7 +7094,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		if (!GameState.isValid || gameState == null) {
 			return;
 		}
-		SaveGame_v120 sv120 = new SaveGame_v120(gameState);
+		SaveGame_v120 sv120 = new de.anderdonau.spacetrader.DataTypes.SaveGame_v121(gameState);
 		writeSaveObjectToFile(getInternalSaveFile(SAVE_AUTOSAVE_FILE), sv120);
 		writeSaveObjectToFile(getInternalSaveFile(SAVE_OLD_FILE), sv120);
 		try {
@@ -7271,7 +7110,7 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 		if (!GameState.isValid || gameState == null) {
 			return false;
 		}
-		SaveGame_v120 sv120 = new SaveGame_v120(gameState);
+		SaveGame_v120 sv120 = new de.anderdonau.spacetrader.DataTypes.SaveGame_v121(gameState);
 		boolean saved = writeSaveObjectToFile(getInternalSaveFile(slotFileName(slot)), sv120);
 		if (saved) {
 			saveGame();
@@ -7466,6 +7305,14 @@ public class Main extends Activity implements NavigationDrawerFragment.Navigatio
 			buf2 = "the high-score list.";
 		}
 
+		if (EndStatus != GameState.KILLED && EndStatus != GameState.RETIRED) {
+			int tales = gameState.voyage.jobs.completed;
+			buf2 += "\nUtopia Gazette\n" + ((tales & 1 << GameState.GUILD_PIRATES) != 0
+				? "Former smuggler buys moon. Customs requests visiting rights."
+				: gameState.voyage.company.depot >= 0 ? "Mining magnate buys moon. Promises to leave it in one piece."
+				: gameState.PirateKills > 10 ? "Pirates celebrate retirement of " + gameState.NameCommander + "."
+				: "Trader buys moon. No further orders today.");
+		}
 		popup = new Popup(this, "Final score", String.format(
 			"You achieved a score of %d.%d%%.\nAfter %d Days you %s.\n%s\n%s", (score / 50),
 			((score % 50) / 5), gameState.Days, (EndStatus == GameState.KILLED ? "got killed" :

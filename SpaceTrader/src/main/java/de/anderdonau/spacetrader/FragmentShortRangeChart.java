@@ -87,11 +87,10 @@ public class FragmentShortRangeChart extends MyFragment {
 			tv.setVisibility(View.INVISIBLE);
 		} else {
 			tv.setVisibility(View.VISIBLE);
-			tv.setText(String.format("Distance to %s: %d parsec",
-				main.GetSystemName(gameState.SolarSystem[gameState.TrackedSystem].nameIndex),
-				gameState.RealDistance(gameState.SolarSystem[gameState.Mercenary[0].curSystem],
-					gameState.SolarSystem[gameState.TrackedSystem])
-			));
+			int dest = gameState.TrackedSystem;
+			int jumps = gameState.voyage.routes(gameState).jumps(dest);
+			tv.setText(gameState.getSystemLabel(dest) + " #" + dest + (jumps == Routes.FAR ? " · out of range" :
+				" · " + jumps + " jump(s)") + gameState.voyage.due(gameState,dest));
 		}
 		return rootView;
 	}

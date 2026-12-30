@@ -1,167 +1,74 @@
-/*
- * Space Trader 2 mission hub.
- * Copyright (c) 2026 Space Trader 2 contributors
- * Licensed under the GNU General Public License, version 2 or later.
- */
+// Space Trader 2.3 · GPL-2.0-or-later
 package de.anderdonau.spacetrader;
 
-import android.graphics.Typeface;
-import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.LinearLayout;
-import android.widget.TextView;
+import de.anderdonau.spacetrader.DataTypes.*;
+import static de.anderdonau.spacetrader.GameState.*;
 
-import de.anderdonau.spacetrader.DataTypes.MyFragment;
-import de.anderdonau.spacetrader.DataTypes.Popup;
-import de.anderdonau.spacetrader.DataTypes.SolarSystem;
-import de.anderdonau.spacetrader.DataTypes.StellarBody;
+public class FragmentMissions extends PortPage {
+    private boolean history;
 
-public class FragmentMissions extends MyFragment {
-	private LinearLayout container;
-
-	@Override
-	public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle savedInstanceState) {
-		this.gameState = (GameState) getArguments().getSerializable("gamestate");
-		View root = inflater.inflate(R.layout.fragment_missions, parent, false);
-		container = (LinearLayout) root.findViewById(R.id.missionsContainer);
-		update();
-		return root;
-	}
-
-	@Override
-	public boolean update() {
-		if (container == null || gameState == null) {
-			return false;
-		}
-		gameState.ensureExpansionState();
-		container.removeAllViews();
-		final SolarSystem system = gameState.SolarSystem[gameState.Mercenary[0].curSystem];
-
-		container.addView(label("Mission Board", true));
-		container.addView(label("Current system: " + main.GetSystemName(system), false));
-
-		container.addView(label("Classic quests", true));
-		container.addView(label(main.getOpenQuestsText().trim(), false));
-		LinearLayout classicActions = row();
-		classicActions.addView(button("Commander Status", new View.OnClickListener() {
-			@Override
-			public void onClick(View view) {
-				main.changeFragment(Main.FRAGMENTS.COMMANDER_STATUS);
-			}
-		}));
-		classicActions.addView(button("Quest Popup", new View.OnClickListener() {
-			@Override
-			public void onClick(View view) {
-				main.CommanderStatusQuestsCallback(view);
-			}
-		}));
-		container.addView(classicActions);
-
-		container.addView(label("Guild contracts", true));
-		if (gameState.ActiveContractType == GameState.CONTRACT_NONE) {
-			container.addView(label("No active guild contract.", false));
-			LinearLayout contractActions = row();
-			contractActions.addView(button("Take Local Contract", new View.OnClickListener() {
-				@Override
-				public void onClick(View view) {
-					showResult("Guild Board", gameState.acceptLocalGuildContract());
-				}
-			}));
-			container.addView(contractActions);
-		} else {
-			container.addView(label(gameState.contractName() + " for " + gameState.getGuildName(gameState.ActiveContractGuild), false));
-			container.addView(label("Objective: " + gameState.activeContractObjectiveLine(), false));
-			container.addView(label("Deadline: day " + gameState.ActiveContractDeadline + "   Reward: " + gameState.ActiveContractReward + " cr.", false));
-		}
-		LinearLayout localActions = row();
-		localActions.addView(button("Open Local System", new View.OnClickListener() {
-			@Override
-			public void onClick(View view) {
-				main.changeFragment(Main.FRAGMENTS.LOCAL_SYSTEM);
-			}
-		}));
-		container.addView(localActions);
-
-		container.addView(label("Outposts and stations", true));
-		container.addView(label(holdingSummary(system), false));
-		LinearLayout holdingActions = row();
-		holdingActions.addView(button("Local System", new View.OnClickListener() {
-			@Override
-			public void onClick(View view) {
-				main.changeFragment(Main.FRAGMENTS.LOCAL_SYSTEM);
-			}
-		}));
-		holdingActions.addView(button("System Info", new View.OnClickListener() {
-			@Override
-			public void onClick(View view) {
-				main.changeFragment(Main.FRAGMENTS.SYSTEM_INFORMATION);
-			}
-		}));
-		container.addView(holdingActions);
-		return true;
-	}
-
-	private String holdingSummary(SolarSystem system) {
-		int holdings = 0;
-		int markets = 0;
-		int derelicts = 0;
-		int ruins = 0;
-		for (int i = 0; i < system.bodies.length; i++) {
-			StellarBody body = system.bodies[i];
-			if (body.hasBase || body.type == StellarBody.ORBITAL_STATION || body.type == StellarBody.TRADE_MOON) {
-				holdings++;
-			}
-			if (body.hasMarket) {
-				markets++;
-			}
-			if (body.hasDerelict) {
-				derelicts++;
-			}
-			if (body.hasRuins) {
-				ruins++;
-			}
-		}
-		return "Local candidates: " + holdings + " bases/stations, " + markets + " markets, " + derelicts + " derelicts, " + ruins + " ancient sites. Inspect bodies in Local System to build this into owned holdings and station work.";
-	}
-
-	private void showResult(String title, String message) {
-		main.addPopup(new Popup(main, title, message, "", "OK", new Popup.buttonCallback() {
-			@Override
-			public void execute(Popup popup, View view) {
-				main.cbShowNextPopup.execute(popup, view);
-				update();
-			}
-		}));
-		main.saveGame();
-	}
-
-	private TextView label(String text, boolean heading) {
-		TextView tv = new TextView(main);
-		tv.setText(text);
-		tv.setTextSize(heading ? 18 : 14);
-		if (heading) {
-			tv.setTypeface(Typeface.DEFAULT_BOLD);
-			int pad = (int) (8 * getResources().getDisplayMetrics().density);
-			tv.setPadding(0, pad, 0, pad / 2);
-		}
-		return tv;
-	}
-
-	private LinearLayout row() {
-		LinearLayout ll = new LinearLayout(main);
-		ll.setOrientation(LinearLayout.HORIZONTAL);
-		return ll;
-	}
-
-	private Button button(String text, View.OnClickListener listener) {
-		Button b = new Button(main);
-		b.setText(text);
-		b.setAllCaps(false);
-		b.setOnClickListener(listener);
-		b.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-		return b;
-	}
+    @Override void draw() {
+        if (g.ActiveContractType!=CONTRACT_NONE) {
+            int dest=g.ActiveContractDestination;
+            heading(jobs.active==null?g.contractName():jobs.active.title());
+            line(jobs.objective(g)+"\nDue day "+g.ActiveContractDeadline+" · "+g.ActiveContractReward+" cr.");
+            if (jobs.active!=null && jobs.active.purchase>0 && g.Ship.cargo[jobs.active.good]<jobs.active.count)
+                button("Buy Cargo",()->go(Main.FRAGMENTS.BUY_CARGO));
+            chart(dest);
+            if (dest==g.here() && jobs.ready && jobs.active!=null) {
+                int guild=jobs.active.guild;
+                line(Missions.CHOICE[guild]);
+                button(Missions.FIRST[guild],()->done(jobs.resolve(g,true)));
+                button(Missions.SECOND[guild],()->done(jobs.resolve(g,false)));
+            } else if (dest==g.here()) button("Local System",()->go(Main.FRAGMENTS.LOCAL_SYSTEM));
+            button("Abandon job",()->confirm("Withdraw?", "You lose three points of standing.", "Withdraw",
+                    ()->done(g.failGuildContract("Withdrawn."))));
+        }
+        if (jobs.pump>=0) {
+            heading("The Water Board");
+            line("One crate of Machines to "+g.getSystemLabel(jobs.pump)+" by day "+jobs.pumpDue+" · "+jobs.pumpPay+" cr.");
+            chart(jobs.pump);
+            if (g.here()==jobs.pump && g.Ship.cargo[MACHINERY]>0)
+                button("Deliver pump",()->confirm("End drought?", "Water prices will change. Sell carried Water first if you wish.",
+                        "Deliver",()->done(jobs.finishWater(g,true))));
+            else if (g.BuyPrice[MACHINERY]>0) button("Buy Cargo",()->go(Main.FRAGMENTS.BUY_CARGO));
+        }
+        if (fleet.disabled()) {
+            chart(fleet.location);
+            button("Rescue or tow",()->go(Main.FRAGMENTS.FLEET_MANAGEMENT));
+        }
+        String classic=main.getOpenQuestsText().trim();
+        if (!classic.equals("There are no open quests.")) {
+            heading("Open quests");
+            line(classic);
+            if (g.InvasionStatus>0 && g.InvasionStatus<8) chart(GEMULONSYSTEM);
+            if (g.ExperimentStatus>0 && g.ExperimentStatus<12) chart(DALEDSYSTEM);
+            if (g.ReactorStatus>0 && g.ReactorStatus<21) chart(NIXSYSTEM);
+            if (g.MoonBought) chart(UTOPIASYSTEM);
+        }
+        Missions.Offer o=jobs.offer(g);
+        if (o!=null) {
+            heading("Guild offer");
+            line(o.terms(g));
+            if (o.freight() && Market.free(g)+(o.purchase>0?g.Ship.cargo[o.good]:0)<o.count) line("Make room for the shipment first.");
+            else button("Accept job",()->done(jobs.accept(g,o)));
+            chart(o.dest);
+            button("Decline",()->{ jobs.declined=true; done(""); });
+        } else if (g.ActiveContractType==CONTRACT_NONE) line("No more offers here this visit.");
+        int target=jobs.water(g);
+        if (target>=0) {
+            heading("The Water Board");
+            line(g.getSystemLabel(target)+" needs one crate of Machines in three days. Buy it yourself.\n"
+                    +g.BuyPrice[MACHINERY]+" cr. here · pays "+jobs.pumpBid+" cr. · one bay");
+            button("Accept Water Board job",()->{ jobs.signWater(g); done("Buy Machines before leaving."); });
+            chart(target);
+            button("Decline pump job",()->{ jobs.waterOffer=-1; done(""); });
+        }
+        if (jobs.quantum || jobs.aegis) button("Collect prototype",()->go(Main.FRAGMENTS.SHIP_CUSTOMIZATION));
+        if (!v.log.isEmpty()) {
+            button(history?"Hide log":"Captain's log",()->{history=!history;update();});
+            if (history) line(v.log);
+        }
+        main.saveGame();
+    }
 }

@@ -59,7 +59,7 @@ public class StellarBody implements Serializable {
 		this.depleted = false;
 		this.hasMarket = marketStrength > 0 || type == ORBITAL_STATION || type == TRADE_MOON;
 		this.hasBase = type == ORBITAL_STATION || type == TRADE_MOON || type == PIRATE_BASE;
-		this.hasRuins = type == ANCIENT_SITE || anomalyLevel >= 5;
+		this.hasRuins = type == ANCIENT_SITE || anomalyLevel >= 9;
 		this.hasPirates = type == PIRATE_BASE || controllingGuild == 3 || danger >= 7;
 		this.hasDerelict = type == DERELICT;
 	}

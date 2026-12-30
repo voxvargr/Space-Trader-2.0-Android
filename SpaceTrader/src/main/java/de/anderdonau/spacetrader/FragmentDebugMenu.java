@@ -199,6 +199,32 @@ public class FragmentDebugMenu extends MyFragment {
 			}
 		}));
 		container.addView(row8);
+		LinearLayout fleet = row();
+		fleet.addView(button("Test distress call", view -> {
+			Company c=gameState.voyage.company;
+			if (!c.owned() || c.captain<=0) { done("Hire a captain first."); return; }
+			c.disable(gameState,c.location);
+			done("Rescue due day "+c.deadline);
+		}));
+		fleet.addView(button("Advance day", view -> {
+			main.IncDays(1);
+			done("Day "+gameState.Days);
+		}));
+		container.addView(fleet);
+		LinearLayout jobs = row();
+		jobs.addView(button("Test parts",view -> {
+			gameState.SalvageParts+=20;
+			gameState.SurveyData+=20;
+			gameState.AlienRelics+=2;
+			gameState.ExoticMatter++;
+			done("Workshop supplied.");
+		}));
+		jobs.addView(button("Depot raid",view -> {
+			if (gameState.voyage.company.depot<0) { done("Lease a depot first."); return; }
+			gameState.voyage.company.raided=true;
+			done("Blockade in effect.");
+		}));
+		container.addView(jobs);
 		return true;
 	}
 

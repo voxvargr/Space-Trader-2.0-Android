@@ -93,7 +93,14 @@ public class FragmentCommanderStatus extends MyFragment {
 
 		tv = (TextView) rootView.findViewById(R.id.txtCommanderStatusWorth);
 		tv.setText(String.format("%d cr.", gameState.CurrentWorth()));
-
+		ViewGroup table = (ViewGroup)tv.getParent().getParent();
+		for (int guild=0; guild<GameState.MAXGUILD; guild++) {
+			TextView row = new TextView(main);
+			row.setTextSize(16);
+			row.setPadding(6,8,6,8);
+			row.setText(gameState.getGuildName(guild) + "    " + gameState.GuildStanding[guild]);
+			table.addView(row);
+		}
 		return rootView;
 	}
 }

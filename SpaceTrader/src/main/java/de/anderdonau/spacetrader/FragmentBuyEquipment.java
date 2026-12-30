@@ -98,7 +98,11 @@ public class FragmentBuyEquipment extends MyFragment {
 		row.addView(btn, new TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 1));
 
 		TextView info = new TextView(getActivity());
-		String priceText = price > 0 ? price + " cr." : "not sold here";
+		String priceText = price > 0 ? price + " cr." : "Not sold here";
+		if (kind == Main.EQUIP_WEAPON && index == GameState.QUANTUMLANCEWEAPON)
+			priceText = "Mission reward · The last warrant";
+		if (kind == Main.EQUIP_SHIELD && index == 5)
+			priceText = "Mission reward · The machine's prayer";
 		info.setText(name + "\n" + stats + "\n" + priceText + (description == null || description.length() == 0 ? "" : "\n" + description));
 		info.setPadding(6, 0, 4, 0);
 		row.addView(info, new TableRow.LayoutParams(0, TableRow.LayoutParams.WRAP_CONTENT, 4));

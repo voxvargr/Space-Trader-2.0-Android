@@ -195,6 +195,7 @@ public class NavigationDrawerFragment extends MyFragment {
 			@Override
 			public void onDrawerOpened(View drawerView) {
 				super.onDrawerOpened(drawerView);
+				rebuildDrawerRows();
 				if (!isAdded()) {
 					return;
 				}
@@ -292,18 +293,18 @@ public class NavigationDrawerFragment extends MyFragment {
 		addSection(2, "Personnel", personnelExpanded);
 		if (personnelExpanded) {
 			addNav("Commander Status", NAV_COMMANDER_STATUS);
-			addNav("Hirelings", NAV_PERSONNEL_ROSTER);
-			addNav("Fleet Management", NAV_FLEET_MANAGEMENT);
+			addNav("Crew and Duties", NAV_PERSONNEL_ROSTER);
+			addNav("Fleet and Depot", NAV_FLEET_MANAGEMENT);
 		}
 
 		addSection(3, "Missions", missionsExpanded);
 		if (missionsExpanded) {
 			addNav("Mission Board", NAV_MISSIONS);
-			addNav("Local Contracts", NAV_LOCAL_CONTRACTS);
-			addNav("Outposts / Stations", NAV_OUTPOSTS_STATIONS);
 		}
 
-		addNav("Debug Tools", NAV_DEBUG_MENU);
+		Main activity = (Main)getActivity();
+		if (activity != null && activity.gameState != null && activity.gameState.DebugEnabled)
+			addNav("Debug Tools", NAV_DEBUG_MENU);
 		mDrawerAdapter.notifyDataSetChanged();
 	}
 

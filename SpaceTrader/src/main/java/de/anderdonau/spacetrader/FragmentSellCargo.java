@@ -83,7 +83,7 @@ public class FragmentSellCargo extends MyFragment {
 				btn.setVisibility(View.VISIBLE);
 				btnAll.setVisibility(View.VISIBLE);
 			} else {
-				tv.setText("not trade");
+				tv.setText("No buyers");
 				tv.setVisibility(View.VISIBLE);
 				btn.setVisibility(View.INVISIBLE);
 				btnAll.setVisibility(View.INVISIBLE);

@@ -42,7 +42,7 @@ public class FragmentWarpSystemInformation extends MyFragment {
 		TextView tv;
 
 		tv = (TextView) rootView.findViewById(R.id.strRemoteSysInfoName);
-		tv.setText(main.GetSystemName(main.WarpSystem.nameIndex));
+		tv.setText(main.GetSystemName(main.WarpSystem.nameIndex) + " #" + gameState.WarpSystem);
 
 		tv = (TextView) rootView.findViewById(R.id.strRemoteSysInfoTechLevel);
 		tv.setText(main.techLevel[main.WarpSystem.techLevel]);
